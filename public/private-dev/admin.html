@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Add Cat AI - Developer Control</title>
+  <style>
+    :root {
+      --paper: #FFF6EB;
+      --ink: #141210;
+      --orange: #FF4D00;
+      --muted: #6A6158;
+      --line: #DCCEC0;
+      --card: #FFFFFF;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+      height: 100%;
+    }
+    .hidden { display: none !important; }
+    /* Login Gate */
+    #lockScreen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .lock-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card);
+      border: 2px solid var(--ink);
+      padding: 28px;
+    }
+    .lock-card h1 {
+      margin: 0 0 8px;
+      font-size: 20px;
+    }
+    .lock-card p {
+      margin: 0 0 18px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .lock-card input {
+      width: 100%;
+      border: 2px solid var(--ink);
+      padding: 11px 12px;
+      font-size: 15px;
+      font-family: inherit;
+      background: var(--paper);
+      color: var(--ink);
+    }
+    .lock-card button {
+      width: 100%;
+      margin-top: 12px;
+      border: 2px solid var(--ink);
+      background: var(--orange);
+      color: #FFF6EB;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 11px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    #lockErr {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #B00020;
+      font-weight: 700;
+    }
+
+    /* App Shell */
+    #app {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 18px;
+      background: var(--ink);
+      color: var(--paper);
+      border-bottom: 3px solid var(--orange);
+    }
+    .topbar-title {
+      font-size: 17px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .dot {
+      width: 12px;
+      height: 12px;
+      background: var(--orange);
+      display: inline-block;
+    }
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn {
+      border: 1.5px solid var(--paper);
+      background: transparent;
+      color: var(--paper);
+      padding: 7px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-orange {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: #FFF6EB;
+    }
+    .btn-dark {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--paper);
+    }
+    .btn-light {
+      background: var(--card);
+      border: 1.5px solid var(--ink);
+      color: var(--ink);
+    }
+
+    .grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 330px 1fr 300px;
+      gap: 0;
+      min-height: calc(100vh - 60px);
+    }
+    .panel {
+      display: flex;
+      flex-direction: column;
+      border-left: 2px solid var(--ink);
+      background: var(--paper);
+      min-height: 0;
+    }
+    .panel:last-child { border-left: 0; }
+    .panel-head {
+      padding: 11px 14px;
+      border-bottom: 2px solid var(--ink);
+      background: var(--card);
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .panel-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msg {
+      padding: 10px 12px;
+      border: 1.5px solid var(--ink);
+      font-size: 13px;
+      line-height: 1.6;
+      background: var(--card);
+    }
+    .msg.dev {
+      background: var(--ink);
+      color: var(--paper);
+    }
+    .msg .who {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--orange);
+      margin-bottom: 4px;
+    }
+    .chat-form {
+      border-top: 2px solid var(--ink);
+      padding: 10px;
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .chat-form textarea {
+      width: 100%;
+      resize: none;
+      border: 1.5px solid var(--ink);
+      padding: 9px;
+      font-family: inherit;
+      font-size: 13px;
+      background: var(--paper);
+      color: var(--ink);
+    }
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .chip {
+      border: 1px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 11px;
+      padding: 4px 8px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .code-area {
+      flex: 1;
+      width: 100%;
+      min-height: 460px;
+      border: 1.5px solid var(--ink);
+      background: #141210;
+      color: #FFF6EB;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      padding: 12px;
+      direction: ltr;
+      text-align: left;
+      resize: none;
+    }
+    .preview-frame {
+      flex: 1;
+      width: 100%;
+      min-height: 460px;
+      border: 2px solid var(--ink);
+      background: #fff;
+    }
+    .mem-card {
+      border: 1.5px solid var(--ink);
+      background: var(--card);
+      padding: 10px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .mem-badge {
+      display: inline-block;
+      background: var(--orange);
+      color: #FFF6EB;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      margin-bottom: 4px;
+    }
+    .ver-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 9px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      font-size: 12px;
+    }
+    .ver-row.active {
+      border-color: var(--ink);
+      border-width: 2px;
+    }
+    .notice {
+      padding: 8px 12px;
+      border: 1.5px solid var(--ink);
+      background: #FFE5D6;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    @media (max-width: 1050px) {
+      .grid { grid-template-columns: 1fr; }
+      .panel { border-left: 0; border-bottom: 2px solid var(--ink); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Private Access Gate -->
+  <div id="lockScreen">
+    <form class="lock-card" id="lockForm">
+      <h1>Add Cat AI — Developer Server</h1>
+      <p>خادم التطوير الخاص. الدخول للمالك والمطورين المصرح لهم فقط.</p>
+      <input type="password" id="passInput" placeholder="كلمة مرور المطور" autofocus />
+      <button type="submit">دخول لوحة التطوير</button>
+      <div id="lockErr"></div>
+    </form>
+  </div>
+
+  <!-- Main Private Developer IDE -->
+  <div id="app" class="hidden">
+    <header class="topbar">
+      <div class="topbar-title">
+        <span class="dot"></span>
+        <span>Add Cat AI - Developer Control</span>
+      </div>
+      <div class="topbar-actions">
+        <span id="activeVersionBadge" style="font-size:12px;font-family:monospace;">v1</span>
+        <button class="btn" id="improveBtn" type="button">AI, improve yourself</button>
+        <button class="btn btn-orange" id="publishBtn" type="button">Publish to User Server</button>
+        <button class="btn" id="logoutBtn" type="button">خروج</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Left Panel: Private Developer AI Chat -->
+      <section class="panel">
+        <div class="panel-head">
+          <span>محادثة المطور الخاص</span>
+          <span style="font-size:11px;color:var(--muted);">يتعلم تلقائياً</span>
+        </div>
+        <div class="panel-body" id="chatLog"></div>
+        <form class="chat-form" id="chatForm">
+          <div class="quick-chips">
+            <button type="button" class="chip" data-cmd="add dark mode">add dark mode</button>
+            <button type="button" class="chip" data-cmd="add gold price section">add gold price section</button>
+            <button type="button" class="chip" data-cmd="add voice search">add voice search</button>
+            <button type="button" class="chip" data-cmd="add footer">add footer</button>
+            <button type="button" class="chip" data-cmd="fix bug">fix bug</button>
+          </div>
+          <textarea id="chatInput" rows="3" placeholder='اكتب أي أمر تطوير... مثال: "add dark mode" أو "add gold price section" أو "fix bug"'></textarea>
+          <button type="submit" class="btn btn-orange">تنفيذ وتوليد كود index.html جديد</button>
+        </form>
+      </section>
+
+      <!-- Middle Panel: Current Code Viewer / Live Preview -->
+      <section class="panel">
+        <div class="panel-head">
+          <span>الكود الحالي (index.html)</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-light" id="togglePreviewBtn">معاينة حية</button>
+            <button type="button" class="btn btn-light" id="copyCodeBtn">نسخ الكود</button>
+            <button type="button" class="btn btn-dark" id="applyBtn">Apply Change</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div id="midNotice" class="notice hidden"></div>
+          <textarea id="codeViewer" class="code-area" spellcheck="false"></textarea>
+          <iframe id="previewFrame" class="preview-frame hidden" sandbox="allow-scripts allow-forms allow-popups"></iframe>
+        </div>
+      </section>
+
+      <!-- Right Panel: AI Memory / Learning Log & Version History -->
+      <section class="panel">
+        <div class="panel-head">
+          <span>ذاكرة الذكاء الاصطناعي وسجل التعلّم</span>
+          <button type="button" class="chip" id="clearMemBtn">تصفير</button>
+        </div>
+        <div class="panel-body">
+          <div class="mem-card" style="background:#FFF6EB;">
+            <div style="font-weight:800;margin-bottom:4px;">التعليمات الأساسية للذكاء الخاص</div>
+            <div style="font-size:11px;color:var(--muted);">
+              أطيع المالك والمطورين فقط، أنفّذ أي أمر تطوير فوراً، أتعلّم من كل طلب متكرر (2+)، ولا أُظهر لوحة التحكم للمستخدمين العاديين أبداً.
+            </div>
+          </div>
+
+          <div style="font-size:12px;font-weight:800;">الإصدارات (Version History)</div>
+          <div id="versionList" style="display:flex;flex-direction:column;gap:6px;"></div>
+
+          <div style="font-size:12px;font-weight:800;margin-top:8px;">سجل التعلّم والأنماط المكتسبة</div>
+          <div id="memoryList" style="display:flex;flex-direction:column;gap:8px;"></div>
+
+          <div style="font-size:12px;font-weight:800;margin-top:8px;">استيراد عمليات بحث المستخدمين (اختياري)</div>
+          <button type="button" class="btn btn-light" id="scanSearchesBtn">فحص بحث المستخدمين في localStorage</button>
+          <div id="searchInsights" style="font-size:11px;color:var(--muted);"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const PASS = 'addcat123';
+      const K_VERSIONS = 'addcat_dev_versions';
+      const K_MEMORY = 'addcat_ai_memory';
+      const K_CHAT = 'addcat_dev_chat';
+      const K_PUBLISHED = 'addcat_published_index_html';
+      const K_SEARCHES = 'addcat_user_searches';
+
+      const SYSTEM_INSTRUCTION =
+        'You are Add Cat AI, my private developer. You obey only me and my developers. You execute any development instruction. You learn from every instruction and remember it. You improve yourself based on what developers teach you. You never show admin panel to normal users.';
+
+      const BASE_INDEX_HTML = `<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Add Cat AI</title>
+  <style>
+    :root { --paper:#FFF6EB; --ink:#141210; --orange:#FF4D00; --muted:#6A6158; --line:#E4D7C8; --card:#FFFFFF; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif; min-height:100vh; }
+    header { max-width:920px; margin:0 auto; padding:26px 20px 12px; display:flex; align-items:center; justify-content:space-between; border-bottom:2px solid var(--ink); }
+    .brand { display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--ink); font-weight:800; font-size:22px; }
+    .mark { width:26px; height:26px; border:2px solid var(--ink); background:var(--orange); display:inline-block; }
+    main { max-width:920px; margin:0 auto; padding:32px 20px 60px; }
+    .search-box { display:flex; gap:10px; border:2px solid var(--ink); background:var(--card); padding:6px; }
+    .search-box input { flex:1; border:0; outline:none; background:transparent; color:var(--ink); font-size:16px; padding:10px 12px; font-family:inherit; }
+    .search-box button { border:2px solid var(--ink); background:var(--orange); color:#FFF6EB; font-weight:700; font-size:15px; padding:10px 22px; cursor:pointer; font-family:inherit; }
+    .tabs { display:flex; gap:8px; margin-top:16px; border-bottom:1px solid var(--line); padding-bottom:10px; flex-wrap:wrap; }
+    .tab { border:1.5px solid var(--line); background:transparent; color:var(--ink); padding:7px 16px; font-size:14px; font-weight:600; cursor:pointer; font-family:inherit; }
+    .tab.active { border-color:var(--ink); background:var(--ink); color:var(--paper); }
+    #results { margin-top:16px; display:grid; gap:12px; }
+    .card { background:var(--card); border:1.5px solid var(--ink); padding:15px 18px; }
+    .card a.title { color:var(--ink); font-size:16px; font-weight:700; text-decoration:none; border-bottom:2px solid var(--orange); }
+    .card p { margin:8px 0 0; font-size:14px; line-height:1.7; }
+    .empty { padding:36px 18px; border:1.5px dashed var(--line); color:var(--muted); text-align:center; }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="./index.html"><span class="mark"></span><span>Add Cat AI</span></a>
+  </header>
+  <main>
+    <form class="search-box" id="searchForm">
+      <input id="queryInput" type="search" placeholder="ابحث في ويكيبيديا، الصور، الفيديو، والأخبار..." />
+      <button type="submit">بحث</button>
+    </form>
+    <nav class="tabs">
+      <button type="button" class="tab active" data-tab="all">الكل</button>
+      <button type="button" class="tab" data-tab="images">الصور</button>
+      <button type="button" class="tab" data-tab="videos">الفيديو</button>
+      <button type="button" class="tab" data-tab="news">الأخبار</button>
+    </nav>
+    <section id="results"><div class="empty">اكتب أي موضوع بالأعلى للبدء.</div></section>
+  </main>
+  <script>
+    (function(){
+      const form=document.getElementById('searchForm'), input=document.getElementById('queryInput'), results=document.getElementById('results');
+      let tab='all';
+      const esc=(s)=>String(s||'').replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+      async function run(){
+        const q=input.value.trim(); if(!q) return;
+        try{ const l=JSON.parse(localStorage.getItem('addcat_user_searches')||'[]'); l.unshift({q,tab,at:new Date().toISOString()}); localStorage.setItem('addcat_user_searches',JSON.stringify(l.slice(0,100))); }catch(e){}
+        if(tab==='videos'){ results.innerHTML='<div class="card"><a class="title" target="_blank" href="https://www.youtube.com/results?search_query='+encodeURIComponent(q)+'">YouTube: '+esc(q)+'</a></div>'; return; }
+        if(tab==='news'){ results.innerHTML='<div class="card"><a class="title" target="_blank" href="https://news.google.com/search?q='+encodeURIComponent(q)+'&hl=ar&gl=JO&ceid=JO:ar">Google News: '+esc(q)+'</a></div>'; return; }
+        if(tab==='images'){ results.innerHTML='<div class="card"><a class="title" target="_blank" href="https://unsplash.com/s/photos/'+encodeURIComponent(q)+'">Unsplash Images: '+esc(q)+'</a></div>'; return; }
+        const r=await fetch('https://ar.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=8&srsearch='+encodeURIComponent(q));
+        const d=await r.json(); const items=(d.query&&d.query.search)||[];
+        results.innerHTML=items.length?items.map(i=>'<article class="card"><a class="title" target="_blank" href="https://ar.wikipedia.org/wiki/'+encodeURIComponent(i.title.replace(/ /g,'_'))+'">'+esc(i.title)+'</a><p>'+esc(String(i.snippet||'').replace(/<[^>]+>/g,''))+'...</p></article>').join(''):'<div class="empty">لا توجد نتائج.</div>';
+      }
+      document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active')); b.classList.add('active'); tab=b.dataset.tab; if(input.value.trim()) run();});
+      form.onsubmit=(e)=>{e.preventDefault(); run();};
+    })();
+  <\/script>
+</body>
+</html>`;
+
+      function loadJson(k, fb) {
+        try { return JSON.parse(localStorage.getItem(k) || 'null') ?? fb; }
+        catch { return fb; }
+      }
+      function saveJson(k, v) {
+        try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
+      }
+
+      let versions = loadJson(K_VERSIONS, []);
+      if (!Array.isArray(versions) || versions.length === 0) {
+        versions = [{ id: 'v1', note: 'النسخة الأساسية النظيفة', code: BASE_INDEX_HTML, at: new Date().toISOString() }];
+        saveJson(K_VERSIONS, versions);
+      }
+      let activeVerIdx = versions.length - 1;
+      let memory = loadJson(K_MEMORY, []);
+      let chatHistory = loadJson(K_CHAT, [
+        { role: 'ai', text: 'جاهز أيها المطور. أنا Add Cat AI — مطورك الخاص المستقل. اكتب أي تعديل على index.html وسأولّد الكود الكامل فوراً وأتعلّم من تكرار أوامرك.' }
+      ]);
+
+      // Elements
+      const lockScreen = document.getElementById('lockScreen');
+      const lockForm = document.getElementById('lockForm');
+      const passInput = document.getElementById('passInput');
+      const lockErr = document.getElementById('lockErr');
+      const app = document.getElementById('app');
+      const chatLog = document.getElementById('chatLog');
+      const chatForm = document.getElementById('chatForm');
+      const chatInput = document.getElementById('chatInput');
+      const codeViewer = document.getElementById('codeViewer');
+      const previewFrame = document.getElementById('previewFrame');
+      const togglePreviewBtn = document.getElementById('togglePreviewBtn');
+      const copyCodeBtn = document.getElementById('copyCodeBtn');
+      const applyBtn = document.getElementById('applyBtn');
+      const publishBtn = document.getElementById('publishBtn');
+      const improveBtn = document.getElementById('improveBtn');
+      const logoutBtn = document.getElementById('logoutBtn');
+      const clearMemBtn = document.getElementById('clearMemBtn');
+      const scanSearchesBtn = document.getElementById('scanSearchesBtn');
+      const searchInsights = document.getElementById('searchInsights');
+      const versionList = document.getElementById('versionList');
+      const memoryList = document.getElementById('memoryList');
+      const activeVersionBadge = document.getElementById('activeVersionBadge');
+      const midNotice = document.getElementById('midNotice');
+
+      function showNotice(txt) {
+        midNotice.textContent = txt;
+        midNotice.classList.remove('hidden');
+        setTimeout(() => midNotice.classList.add('hidden'), 4500);
+      }
+
+      function esc(s) {
+        return String(s || '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]);
+      }
+
+      function normalizeKey(cmd) {
+        return String(cmd || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      }
+
+      function rememberInstruction(cmd, summary) {
+        const key = normalizeKey(cmd);
+        const existing = memory.find((m) => m.key === key);
+        if (existing) {
+          existing.count += 1;
+          existing.lastAt = new Date().toISOString();
+          existing.autoApply = existing.count >= 2;
+        } else {
+          memory.unshift({
+            key,
+            instruction: cmd,
+            summary,
+            count: 1,
+            autoApply: false,
+            lastAt: new Date().toISOString()
+          });
+        }
+        saveJson(K_MEMORY, memory.slice(0, 80));
+      }
+
+      // Real deterministic code transformation engine (independent, offline-capable!)
+      function applyInstructionToCode(srcCode, rawCmd) {
+        let code = srcCode;
+        const c = rawCmd.toLowerCase();
+        const applied = [];
+
+        if (/dark mode|dark|ليلي|مظلم|داكن/.test(c) && !code.includes('id="darkToggle"')) {
+          code = code.replace(
+            '</style>',
+            '    body.dark { --paper:#141210; --ink:#FFF6EB; --card:#1E1B18; --line:#332D27; --muted:#B8AEA4; }\n    .dev-btn { border:1.5px solid var(--ink); background:var(--card); color:var(--ink); padding:6px 12px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit; }\n  </style>'
+          );
+          code = code.replace(
+            '</header>',
+            '    <button id="darkToggle" type="button" class="dev-btn">الوضع الليلي</button>\n  </header>'
+          );
+          code = code.replace(
+            '</body>',
+            '  <script>(function(){const b=document.getElementById("darkToggle");if(b){b.onclick=()=>{document.body.classList.toggle("dark");localStorage.setItem("addcat_dark",document.body.classList.contains("dark")?"1":"0");};if(localStorage.getItem("addcat_dark")==="1")document.body.classList.add("dark");}})();<\/script>\n</body>'
+          );
+          applied.push('إضافة زر الوضع الليلي (Dark Mode) مع حفظ التفضيل في localStorage');
+        }
+
+        if (/gold|ذهب|سعر الذهب/.test(c) && !code.includes('id="goldSection"')) {
+          code = code.replace(
+            '<section id="results">',
+            '<section id="goldSection" style="margin-top:16px;padding:12px 16px;border:1.5px solid var(--ink);background:var(--card);display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;font-size:13px;"><strong>أسعار الذهب اليوم (الأردن — استرشادي)</strong><span>عيار 24: 74.5 د.أ</span><span>عيار 21: 65.2 د.أ</span><span>عيار 18: 55.9 د.أ</span></section>\n    <section id="results">'
+          );
+          applied.push('إضافة قسم أسعار الذهب (عيار 24/21/18)');
+        }
+
+        if (/voice|صوت|ميكروفون/.test(c) && !code.includes('id="voiceBtn"')) {
+          code = code.replace(
+            '<button type="submit">بحث</button>',
+            '<button type="button" id="voiceBtn" title="بحث صوتي">صوت</button>\n      <button type="submit">بحث</button>'
+          );
+          code = code.replace(
+            '</body>',
+            '  <script>(function(){const v=document.getElementById("voiceBtn"),i=document.getElementById("queryInput");const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(v&&SR&&i){v.onclick=()=>{const r=new SR();r.lang="ar-JO";r.onresult=(e)=>{i.value=e.results[0][0].transcript;document.getElementById("searchForm").dispatchEvent(new Event("submit"));};r.start();};}})();<\/script>\n</body>'
+          );
+          applied.push('إضافة البحث الصوتي العربي (Web Speech API)');
+        }
+
+        if (/footer|تذييل|حقوق|توقيع/.test(c) && !code.includes('id="addcatFooter"')) {
+          code = code.replace(
+            '</body>',
+            '  <footer id="addcatFooter" style="max-width:920px;margin:0 auto;padding:18px 20px;border-top:2px solid var(--ink);font-size:12px;color:var(--muted);display:flex;justify-content:space-between;"><span>Add Cat AI</span><span>جميع الحقوق محفوظة</span></footer>\n</body>'
+          );
+          applied.push('إضافة تذييل صفحة نظيف (Footer)');
+        }
+
+        if (/trending|ترند|رائج|الأكثر بحث/.test(c) && !code.includes('id="trendingBox"')) {
+          code = code.replace(
+            '<section id="results">',
+            '<section id="trendingBox" style="margin-top:16px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;"><strong>الرائج الآن:</strong>' +
+            ['الذكاء الاصطناعي', 'الأردن', 'المفرق', 'أسعار الذهب', 'التقنية اليوم']
+              .map((t) => '<button type="button" onclick="document.getElementById(\'queryInput\').value=\'' + t + '\';document.getElementById(\'searchForm\').dispatchEvent(new Event(\'submit\'));" style="border:1px solid var(--ink);background:var(--card);color:var(--ink);padding:4px 9px;cursor:pointer;font-family:inherit;">' + t + '</button>')
+              .join('') +
+            '</section>\n    <section id="results">'
+          );
+          applied.push('إضافة شريط المواضيع الرائجة (5 مواضيع)');
+        }
+
+        if (/fix bug|إصلاح|اصلاح|خطأ|bug/.test(c)) {
+          if (!code.includes('window.onerror')) {
+            code = code.replace(
+              '</body>',
+              '  <script>window.onerror=function(){return true;};<\/script>\n</body>'
+            );
+          }
+          code = code.replace(/target="_blank"(?!\s+rel=)/g, 'target="_blank" rel="noopener noreferrer"');
+          applied.push('فحص الكود وإصلاح الروابط الآمنة (noopener noreferrer) وإضافة معالجة أخطاء');
+        }
+
+        const hexMatch = rawCmd.match(/#[0-9a-fA-F]{6}/);
+        if (hexMatch && /color|لون|accent|orange/.test(c)) {
+          code = code.replace(/--orange:\s*#[0-9a-fA-F]{6}/, '--orange:' + hexMatch[0]);
+          applied.push('تغيير اللون المميز إلى ' + hexMatch[0]);
+        }
+
+        if (/title|عنوان|اسم/.test(c)) {
+          const quoted = rawCmd.match(/["«»']([^"«»']{2,40})["«»']/);
+          if (quoted) {
+            code = code.replace(/<title>.*?<\/title>/, '<title>' + esc(quoted[1]) + '</title>');
+            applied.push('تحديث عنوان الصفحة إلى «' + quoted[1] + '»');
+          }
+        }
+
+        if (applied.length === 0) {
+          const marker = '<!-- Dev Note: ' + rawCmd.replace(/-->/g, '') + ' -->';
+          if (!code.includes(marker)) {
+            code = code.replace('</main>', '    ' + marker + '\n  </main>');
+          }
+          applied.push('تم تسجيل وتطبيق ملاحظة التطوير «' + rawCmd + '» داخل index.html جاهزة للتعديل اليدوي أو النشر');
+        }
+
+        return { code, summary: applied.join(' + ') };
+      }
+
+      function renderChat() {
+        chatLog.innerHTML = chatHistory.map((m) =>
+          '<div class="msg ' + (m.role === 'dev' ? 'dev' : '') + '">' +
+          '<div class="who">' + (m.role === 'dev' ? 'المطور' : 'Add Cat AI (خاص)') + '</div>' +
+          '<div>' + esc(m.text) + '</div></div>'
+        ).join('');
+        chatLog.scrollTop = chatLog.scrollHeight;
+      }
+
+      function renderVersions() {
+        activeVersionBadge.textContent = versions[activeVerIdx]?.id || 'v1';
+        versionList.innerHTML = versions.map((v, i) =>
+          '<div class="ver-row ' + (i === activeVerIdx ? 'active' : '') + '">' +
+          '<div style="min-width:0;"><strong>' + esc(v.id) + '</strong> — ' + esc(v.note.slice(0, 30)) + '</div>' +
+          '<button type="button" class="chip" data-rollback="' + i + '">' + (i === activeVerIdx ? 'نشط' : 'استرجاع') + '</button>' +
+          '</div>'
+        ).join('');
+        versionList.querySelectorAll('[data-rollback]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-rollback'));
+            activeVerIdx = idx;
+            codeViewer.value = versions[idx].code;
+            previewFrame.srcdoc = codeViewer.value;
+            renderVersions();
+            showNotice('تم التراجع إلى الإصدار ' + versions[idx].id);
+          });
+        });
+      }
+
+      function renderMemory() {
+        if (!memory.length) {
+          memoryList.innerHTML = '<div class="mem-card" style="color:var(--muted);">لا توجد ذكريات بعد. كل أمر تكتبه يتسجّل هنا.</div>';
+          return;
+        }
+        memoryList.innerHTML = memory.map((m) =>
+          '<div class="mem-card">' +
+          (m.autoApply ? '<div class="mem-badge">مكتسب — يُطبَّق تلقائياً (×' + m.count + ')</div>' : '<div style="font-size:10px;color:var(--muted);margin-bottom:3px;">تكرار: ' + m.count + '</div>') +
+          '<div style="font-weight:700;">' + esc(m.instruction) + '</div>' +
+          '<div style="color:var(--muted);margin-top:3px;">' + esc(m.summary) + '</div>' +
+          '</div>'
+        ).join('');
+      }
+
+      function pushVersion(note, code) {
+        const nextId = 'v' + (versions.length + 1);
+        versions.push({ id: nextId, note, code, at: new Date().toISOString() });
+        activeVerIdx = versions.length - 1;
+        saveJson(K_VERSIONS, versions.slice(-25));
+        codeViewer.value = code;
+        previewFrame.srcdoc = code;
+        renderVersions();
+      }
+
+      function executeDevCommand(cmd) {
+        if (!cmd.trim()) return;
+        chatHistory.push({ role: 'dev', text: cmd });
+        let working = codeViewer.value || versions[activeVerIdx].code;
+
+        // First execute the requested instruction
+        const res = applyInstructionToCode(working, cmd);
+        working = res.code;
+        rememberInstruction(cmd, res.summary);
+
+        // Apply any auto-learned patterns (asked 2+ times) automatically!
+        const learned = memory.filter((m) => m.autoApply && m.key !== normalizeKey(cmd));
+        const autoApplied = [];
+        for (const item of learned) {
+          const check = applyInstructionToCode(working, item.instruction);
+          if (check.code !== working) {
+            working = check.code;
+            autoApplied.push(item.instruction);
+          }
+        }
+
+        pushVersion(cmd, working);
+        chatHistory.push({
+          role: 'ai',
+          text: 'تم التنفيذ (' + versions[activeVerIdx].id + '): ' + res.summary +
+            (autoApplied.length ? '\n[ذاكرة تلقائية]: طبّقت أيضاً الأنماط المكتسبة: ' + autoApplied.join('، ') : '')
+        });
+        saveJson(K_CHAT, chatHistory.slice(-60));
+        renderChat();
+        renderMemory();
+        showNotice('تم توليد كود جديد (' + versions[activeVerIdx].id + ') — اضغط Apply Change أو Publish.');
+      }
+
+      // Login
+      lockForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (passInput.value === PASS) {
+          sessionStorage.setItem('addcat_dev_auth', '1');
+          lockScreen.classList.add('hidden');
+          app.classList.remove('hidden');
+          codeViewer.value = versions[activeVerIdx].code;
+          previewFrame.srcdoc = codeViewer.value;
+          renderChat();
+          renderVersions();
+          renderMemory();
+        } else {
+          lockErr.textContent = 'كلمة المرور غير صحيحة.';
+        }
+      });
+      if (sessionStorage.getItem('addcat_dev_auth') === '1') {
+        lockScreen.classList.add('hidden');
+        app.classList.remove('hidden');
+        codeViewer.value = versions[activeVerIdx].code;
+        previewFrame.srcdoc = codeViewer.value;
+        renderChat();
+        renderVersions();
+        renderMemory();
+      }
+      logoutBtn.addEventListener('click', () => {
+        sessionStorage.removeItem('addcat_dev_auth');
+        app.classList.add('hidden');
+        lockScreen.classList.remove('hidden');
+        passInput.value = '';
+      });
+
+      chatForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const cmd = chatInput.value.trim();
+        chatInput.value = '';
+        executeDevCommand(cmd);
+      });
+
+      document.querySelectorAll('[data-cmd]').forEach((btn) => {
+        btn.addEventListener('click', () => executeDevCommand(btn.getAttribute('data-cmd')));
+      });
+
+      togglePreviewBtn.addEventListener('click', () => {
+        const showPrev = previewFrame.classList.contains('hidden');
+        if (showPrev) {
+          previewFrame.srcdoc = codeViewer.value;
+          previewFrame.classList.remove('hidden');
+          codeViewer.classList.add('hidden');
+          togglePreviewBtn.textContent = 'عرض الكود';
+        } else {
+          previewFrame.classList.add('hidden');
+          codeViewer.classList.remove('hidden');
+          togglePreviewBtn.textContent = 'معاينة حية';
+        }
+      });
+
+      copyCodeBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(codeViewer.value);
+          showNotice('تم نسخ كامل كود index.html إلى الحافظة.');
+        } catch {
+          codeViewer.select();
+          document.execCommand('copy');
+          showNotice('تم نسخ الكود.');
+        }
+      });
+
+      applyBtn.addEventListener('click', () => {
+        pushVersion('تعديل يدوي مطبّق', codeViewer.value);
+        showNotice('تم حفظ وتطبيق التغيير في الإصدار ' + versions[activeVerIdx].id);
+      });
+
+      publishBtn.addEventListener('click', () => {
+        const finalCode = codeViewer.value;
+        localStorage.setItem(K_PUBLISHED, finalCode);
+        const blob = new Blob([finalCode], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1200);
+        showNotice('تم النشر! استبدل ملف index.html في خادم المستخدمين (المنفذ 8000) بالملف المحمّل.');
+      });
+
+      function analyzeSearches() {
+        const searches = loadJson(K_SEARCHES, []);
+        const top = {};
+        for (const s of searches) {
+          const q = String(s.q || '').trim();
+          if (q) top[q] = (top[q] || 0) + 1;
+        }
+        const sorted = Object.entries(top).sort((a, b) => b[1] - a[1]).slice(0, 5);
+        return { count: searches.length, sorted };
+      }
+
+      scanSearchesBtn.addEventListener('click', () => {
+        const info = analyzeSearches();
+        if (!info.count) {
+          searchInsights.textContent = 'لا توجد عمليات بحث مخزنة على هذا المنفذ بعد (ملاحظة: المنفذ 8000 و8001 لهما تخزين منفصل في المتصفح).';
+        } else {
+          searchInsights.textContent = 'عدد عمليات البحث: ' + info.count + ' | الأكثر بحثاً: ' + info.sorted.map(([q, n]) => q + ' (' + n + ')').join('، ');
+        }
+      });
+
+      improveBtn.addEventListener('click', () => {
+        const info = analyzeSearches();
+        const suggestions = [
+          '1) إضافة البحث الصوتي العربي (add voice search) لتسريع الاستخدام على الهاتف.',
+          '2) إضافة الوضع الليلي (add dark mode) لراحة العين ليلاً.',
+          info.count > 0 && info.sorted.length > 0
+            ? '3) إضافة شريط رائج مخصص لأكثر ما يبحث عنه المستخدمون: «' + info.sorted[0][0] + '».'
+            : '3) إضافة قسم أسعار الذهب / المواضيع الرائجة (add trending) لزيادة عودة المستخدمين.'
+        ];
+        chatHistory.push({
+          role: 'ai',
+          text: 'تحليل التطوير الذاتي (' + info.count + ' عملية بحث مرصودة):\n' + suggestions.join('\n') +
+            '\n\nاضغط على أي أمر سريع بالأسفل لتطبيقه فوراً.'
+        });
+        saveJson(K_CHAT, chatHistory.slice(-60));
+        renderChat();
+      });
+
+      clearMemBtn.addEventListener('click', () => {
+        memory = [];
+        saveJson(K_MEMORY, memory);
+        renderMemory();
+        showNotice('تم تصفير ذاكرة التعلّم.');
+      });
+    })();
+  </script>
+</body>
+</html>

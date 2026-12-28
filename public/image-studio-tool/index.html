@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add كات اي اي — استوديو الصور المستقل</title>
+  <meta name="description" content="أداة صناعة وتعديل الصور بالذكاء الاصطناعي والمحرّر اليدوي من Add كات اي اي" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0D0D0F;
+      --surface: #141418;
+      --subtle: #1B1B21;
+      --border: #282830;
+      --text: #F4F4F5;
+      --muted: #9B9BA6;
+      --accent: #FFFFFF;
+      --accent-ink: #0D0D0F;
+      --danger: #F87171;
+      --radius: 12px;
+    }
+    html[data-theme="light"] {
+      --bg: #F6F6F7;
+      --surface: #FFFFFF;
+      --subtle: #EFEFF2;
+      --border: #DDDDE3;
+      --text: #111114;
+      --muted: #5F5F6A;
+      --accent: #111114;
+      --accent-ink: #FFFFFF;
+      --danger: #DC2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      height: 60px;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    .brand svg { width: 26px; height: 26px; flex-shrink: 0; }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .tabs {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      padding: 3px;
+      border-radius: 9px;
+      gap: 2px;
+    }
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+    .tab-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .icon-btn:hover { background: var(--subtle); }
+    main {
+      flex: 1;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.85fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; padding: 14px; }
+      header { padding: 0 12px; }
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .preview-stage {
+      min-height: 360px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow: hidden;
+      position: relative;
+    }
+    .preview-stage img, .preview-stage canvas {
+      max-width: 100%;
+      max-height: 500px;
+      border-radius: 8px;
+      display: block;
+      object-fit: contain;
+    }
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+      padding: 24px;
+    }
+    .stage-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .btn:hover:not(:disabled) { background: var(--subtle); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+    .btn-primary:hover:not(:disabled) { opacity: 0.9; background: var(--accent); }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    textarea, input[type="text"], input[type="color"] {
+      width: 100%;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      outline: none;
+    }
+    textarea:focus, input[type="text"]:focus { border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 92px; line-height: 1.65; }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 5px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .chip:hover { color: var(--text); border-color: var(--muted); }
+    .chip.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .field { margin-bottom: 14px; }
+    .range-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 4px;
+      color: var(--muted);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+    .status {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+      min-height: 18px;
+    }
+    .status.error { color: var(--danger); }
+    .hidden { display: none !important; }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 12px 20px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .meta-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 10px;
+    }
+    .meta-caption {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect x="2" y="2" width="28" height="28" rx="7" stroke="currentColor" stroke-width="2" />
+        <path d="M9 21L13.5 14L17.5 19L20.5 15L23 21H9Z" fill="currentColor" />
+        <circle cx="11.5" cy="10.5" r="2" fill="currentColor" />
+      </svg>
+      <span>Add كات اي اي — استوديو الصور</span>
+    </div>
+    <div class="header-actions">
+      <div class="tabs" role="tablist">
+        <button id="tabAi" type="button" class="tab-btn active">توليد وتعديل AI</button>
+        <button id="tabManual" type="button" class="tab-btn" disabled>محرّر يدوي</button>
+      </div>
+      <button id="themeBtn" type="button" class="icon-btn" title="تبديل المظهر">فاتح</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel">
+      <input id="fileInput" type="file" accept="image/*" class="hidden" />
+      <div class="preview-stage" id="previewStage">
+        <div id="emptyState" class="empty-state">
+          اكتب وصفاً لإنشاء تصميم جديد بالذكاء الاصطناعي<br />
+          أو ارفع صورة لتعديلها وإعادة رسمها أو تحريرها يدوياً فوراً.
+        </div>
+        <img id="previewImg" class="hidden" alt="معاينة الصورة" />
+        <canvas id="editCanvas" class="hidden"></canvas>
+      </div>
+
+      <div id="metaBox" class="hidden">
+        <div id="metaTitle" class="meta-title"></div>
+        <div id="metaCaption" class="meta-caption"></div>
+      </div>
+
+      <div class="stage-bar">
+        <div class="btn-row">
+          <button id="uploadBtn" type="button" class="btn">رفع صورة للتعديل</button>
+          <button id="clearBtn" type="button" class="btn hidden">مسح الصورة</button>
+          <button id="compareBtn" type="button" class="btn hidden">عرض الأصل</button>
+        </div>
+        <div class="btn-row">
+          <button id="dlPngBtn" type="button" class="btn btn-primary" disabled>تحميل PNG</button>
+          <button id="dlJpgBtn" type="button" class="btn" disabled>JPG</button>
+          <button id="dlSvgBtn" type="button" class="btn hidden">SVG</button>
+        </div>
+      </div>
+      <div id="statusBar" class="status" role="status" aria-live="polite"></div>
+    </section>
+
+    <aside class="panel">
+      <!-- AI Panel -->
+      <div id="aiPanel">
+        <div class="field">
+          <label for="promptInput" id="promptLabel">وصف التصميم الجديد</label>
+          <textarea id="promptInput" placeholder="مثال: شعار بسيط بالأسود والأبيض لعلامة تقنية عربية..."></textarea>
+        </div>
+
+        <div class="field">
+          <label>اقتراحات سريعة</label>
+          <div id="quickChips" class="chips"></div>
+        </div>
+
+        <div class="field">
+          <label>الأسلوب الفني</label>
+          <div id="styleChips" class="chips"></div>
+        </div>
+
+        <div class="field">
+          <label>المقاس</label>
+          <div id="aspectChips" class="chips"></div>
+        </div>
+
+        <button id="generateBtn" type="button" class="btn btn-primary" style="width:100%; padding:11px 14px; font-size:13px;">
+          إنشاء التصميم الآن
+        </button>
+        <p style="font-size:11px; color:var(--muted); margin:12px 0 0; line-height:1.7;">
+          الأداة متصلة تلقائياً بخادم المفتاح الموحّد (<code>/api/ai/image-studio</code>) بدون كشف أي مفاتيح داخل المتصفح.
+        </p>
+      </div>
+
+      <!-- Manual Canvas Panel -->
+      <div id="manualPanel" class="hidden">
+        <div class="field">
+          <div class="range-row"><span>السطوع</span><span id="valBright">100%</span></div>
+          <input id="rngBright" type="range" min="40" max="180" value="100" />
+        </div>
+        <div class="field">
+          <div class="range-row"><span>التباين</span><span id="valContrast">100%</span></div>
+          <input id="rngContrast" type="range" min="40" max="180" value="100" />
+        </div>
+        <div class="field">
+          <div class="range-row"><span>التشبّع</span><span id="valSat">100%</span></div>
+          <input id="rngSat" type="range" min="0" max="200" value="100" />
+        </div>
+        <div class="field">
+          <div class="range-row"><span>الدفء</span><span id="valWarm">0%</span></div>
+          <input id="rngWarm" type="range" min="0" max="100" value="0" />
+        </div>
+
+        <div class="field">
+          <label>التحويل السريع</label>
+          <div class="btn-row">
+            <button id="rotBtn" type="button" class="btn">تدوير 90°</button>
+            <button id="flipBtn" type="button" class="btn">قلب أفقي</button>
+            <button id="resetManualBtn" type="button" class="btn">إعادة الضبط</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="overlayText">إضافة نص أسفل الصورة</label>
+          <input id="overlayText" type="text" placeholder="اكتب نصاً عربياً أو إنجليزياً..." />
+        </div>
+
+        <div class="field">
+          <label for="overlayColor">لون النص</label>
+          <input id="overlayColor" type="color" value="#FFFFFF" style="height:38px; padding:4px;" />
+        </div>
+
+        <button id="commitManualBtn" type="button" class="btn btn-primary" style="width:100%; padding:10px 14px;">
+          اعتماد التعديل اليدوي والمتابعة بـ AI
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    Add كات اي اي — صنع بواسطة Team 16 Eye
+  </footer>
+
+  <script>
+    (function () {
+      const STYLES = [
+        { id: 'auto', label: 'تلقائي' },
+        { id: 'realistic', label: 'واقعي سينمائي' },
+        { id: 'anime', label: 'أنمي' },
+        { id: 'sakura', label: 'ساكورا' },
+        { id: 'studio3d', label: 'رندر 3D' },
+        { id: 'cyberpunk', label: 'نيون' },
+        { id: 'logo', label: 'شعار' },
+        { id: 'poster', label: 'بوستر' },
+        { id: 'sketch', label: 'رسم رقمي' }
+      ];
+      const ASPECTS = ['1:1', '16:9', '9:16', '4:3', '3:4'];
+      const QUICK_CREATE = [
+        'شعار بسيط بالأسود والأبيض لعلامة تقنية',
+        'غروب هادئ فوق البحر بأسلوب فني متقن',
+        'محارب ساموراي تحت شجرة ساكورا',
+        'ملصق مدينة عربية مستقبلية بإضاءة ذهبية'
+      ];
+      const QUICK_EDIT = [
+        'غيّر الخلفية لغروب سينمائي دافئ',
+        'حوّلها لأسلوب أنمي ساكورا مع بتلات',
+        'اجعل الألوان أحادية بالأسود والأبيض',
+        'ارفع التباين والتفاصيل الهندسية'
+      ];
+
+      const el = (id) => document.getElementById(id);
+      let state = {
+        tab: 'ai',
+        style: 'auto',
+        aspect: '1:1',
+        sourceUrl: null,
+        resultUrl: null,
+        resultAspect: '1:1',
+        resultTitle: '',
+        resultCaption: '',
+        showOriginal: false,
+        busy: false,
+        brightness: 100,
+        contrast: 100,
+        saturate: 100,
+        warm: 0,
+        rotate: 0,
+        flipX: false,
+        text: '',
+        textColor: '#FFFFFF'
+      };
+
+      const setStatus = (msg, isErr) => {
+        const bar = el('statusBar');
+        bar.textContent = msg || '';
+        bar.className = isErr ? 'status error' : 'status';
+      };
+
+      const activeUrl = () => {
+        if (state.showOriginal && state.sourceUrl) return state.sourceUrl;
+        return state.resultUrl || state.sourceUrl;
+      };
+
+      const renderChips = () => {
+        const qBox = el('quickChips');
+        qBox.replaceChildren();
+        const list = state.sourceUrl ? QUICK_EDIT : QUICK_CREATE;
+        list.forEach((txt) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'chip';
+          b.textContent = txt;
+          b.onclick = () => { el('promptInput').value = txt; };
+          qBox.appendChild(b);
+        });
+
+        const sBox = el('styleChips');
+        sBox.replaceChildren();
+        STYLES.forEach((st) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'chip' + (state.style === st.id ? ' active' : '');
+          b.textContent = st.label;
+          b.onclick = () => { state.style = st.id; renderChips(); };
+          sBox.appendChild(b);
+        });
+
+        const aBox = el('aspectChips');
+        aBox.replaceChildren();
+        ASPECTS.forEach((ar) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'chip' + (state.aspect === ar ? ' active' : '');
+          b.textContent = ar;
+          b.onclick = () => { state.aspect = ar; renderChips(); };
+          aBox.appendChild(b);
+        });
+      };
+
+      const drawManualCanvas = () => {
+        const url = state.resultUrl || state.sourceUrl;
+        if (!url) return;
+        const canvas = el('editCanvas');
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          const swapped = state.rotate % 180 !== 0;
+          const w = swapped ? img.naturalHeight || 800 : img.naturalWidth || 800;
+          const h = swapped ? img.naturalWidth || 800 : img.naturalHeight || 800;
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.clearRect(0, 0, w, h);
+          ctx.save();
+          ctx.filter = `brightness(${state.brightness}%) contrast(${state.contrast}%) saturate(${state.saturate}%) sepia(${state.warm}%)`;
+          ctx.translate(w / 2, h / 2);
+          ctx.rotate((state.rotate * Math.PI) / 180);
+          ctx.scale(state.flipX ? -1 : 1, 1);
+          ctx.drawImage(img, -(img.naturalWidth || 800) / 2, -(img.naturalHeight || 800) / 2);
+          ctx.restore();
+
+          if (state.text.trim()) {
+            const fontSize = Math.max(20, Math.round(Math.min(w, h) * 0.055));
+            ctx.font = `700 ${fontSize}px "IBM Plex Sans Arabic", sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            ctx.lineWidth = Math.max(3, Math.round(fontSize * 0.14));
+            ctx.strokeStyle = 'rgba(0,0,0,0.75)';
+            ctx.fillStyle = state.textColor;
+            ctx.strokeText(state.text.trim(), w / 2, h - fontSize * 0.55);
+            ctx.fillText(state.text.trim(), w / 2, h - fontSize * 0.55);
+          }
+        };
+        img.src = url;
+      };
+
+      const syncUI = () => {
+        const url = activeUrl();
+        const hasAny = Boolean(url);
+        el('tabManual').disabled = !hasAny;
+        el('dlPngBtn').disabled = !hasAny;
+        el('dlJpgBtn').disabled = !hasAny;
+        el('clearBtn').classList.toggle('hidden', !hasAny);
+        el('compareBtn').classList.toggle('hidden', !(state.sourceUrl && state.resultUrl));
+        el('compareBtn').textContent = state.showOriginal ? 'عرض النتيجة' : 'عرض الأصل';
+        el('dlSvgBtn').classList.toggle('hidden', !(url && url.startsWith('data:image/svg+xml')));
+        el('promptLabel').textContent = state.sourceUrl ? 'التعديل المطلوب على الصورة' : 'وصف التصميم الجديد';
+        el('generateBtn').textContent = state.busy
+          ? 'جارٍ المعالجة...'
+          : state.sourceUrl
+          ? 'تعديل الصورة بالذكاء الاصطناعي'
+          : 'إنشاء التصميم الآن';
+        el('generateBtn').disabled = state.busy;
+
+        el('tabAi').classList.toggle('active', state.tab === 'ai');
+        el('tabManual').classList.toggle('active', state.tab === 'manual');
+        el('aiPanel').classList.toggle('hidden', state.tab !== 'ai');
+        el('manualPanel').classList.toggle('hidden', state.tab !== 'manual');
+
+        el('emptyState').classList.toggle('hidden', hasAny);
+        if (state.tab === 'manual' && hasAny) {
+          el('previewImg').classList.add('hidden');
+          el('editCanvas').classList.remove('hidden');
+          drawManualCanvas();
+        } else if (hasAny) {
+          el('editCanvas').classList.add('hidden');
+          el('previewImg').classList.remove('hidden');
+          el('previewImg').src = url;
+        } else {
+          el('previewImg').classList.add('hidden');
+          el('editCanvas').classList.add('hidden');
+        }
+
+        const showMeta = Boolean(state.resultTitle || state.resultCaption) && state.tab === 'ai';
+        el('metaBox').classList.toggle('hidden', !showMeta);
+        el('metaTitle').textContent = state.resultTitle;
+        el('metaCaption').textContent = state.resultCaption;
+        renderChips();
+      };
+
+      const dataUrlToBlobDownload = async (format) => {
+        const url = activeUrl();
+        if (!url) return;
+        const safeName = (state.resultTitle || 'addcat-image').replace(/[^\p{L}\p{N}_-]+/gu, '_').slice(0, 40) || 'addcat-image';
+        if (format === 'svg' && url.startsWith('data:image/svg+xml')) {
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = safeName + '.svg';
+          a.click();
+          return;
+        }
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+        const canvas = state.tab === 'manual' ? el('editCanvas') : document.createElement('canvas');
+        if (state.tab !== 'manual') {
+          const w = img.naturalWidth || 1024;
+          const h = img.naturalHeight || 1024;
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          if (format === 'jpg') {
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, w, h);
+          }
+          ctx.drawImage(img, 0, 0, w, h);
+        }
+        const mime = format === 'jpg' ? 'image/jpeg' : 'image/png';
+        const out = canvas.toDataURL(mime, 0.94);
+        const a = document.createElement('a');
+        a.href = out;
+        a.download = safeName + '.' + format;
+        a.click();
+      };
+
+      const parseDataUrl = (url) => {
+        const m = url && url.match(/^data:([^;]+);base64,(.+)$/);
+        return m ? { mimeType: m[1], data: m[2] } : null;
+      };
+
+      const handleGenerate = async () => {
+        const prompt = el('promptInput').value.trim();
+        if (!prompt) {
+          setStatus('اكتب وصفاً أو التعديل المطلوب أولاً.', true);
+          return;
+        }
+        state.busy = true;
+        setStatus(state.sourceUrl ? 'جارٍ تعديل الصورة بالذكاء الاصطناعي...' : 'جارٍ إنشاء التصميم...', false);
+        syncUI();
+        try {
+          const body = {
+            prompt,
+            style: state.style,
+            aspectRatio: state.aspect
+          };
+          const parsed = state.sourceUrl ? parseDataUrl(state.sourceUrl) : null;
+          if (parsed) {
+            body.sourceImage = parsed;
+          }
+          const resp = await fetch('/api/ai/image-studio', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+          });
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok || !data.dataUrl) {
+            throw new Error(data.error || 'تعذّر الاتصال بخادم الصور. تأكد من تشغيل الخادم وضبط GEMINI_API_KEY.');
+          }
+          state.resultUrl = data.dataUrl;
+          state.resultTitle = data.title || prompt.slice(0, 40);
+          state.resultCaption = data.caption || '';
+          state.resultAspect = data.aspectRatio || '1:1';
+          state.showOriginal = false;
+          setStatus('تم تنفيذ التصميم بنجاح.', false);
+        } catch (err) {
+          setStatus(err.message || 'حدث خطأ أثناء التنفيذ.', true);
+        } finally {
+          state.busy = false;
+          syncUI();
+        }
+      };
+
+      const handleUpload = (file) => {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.sourceUrl = String(reader.result || '');
+          state.resultUrl = null;
+          state.resultTitle = '';
+          state.resultCaption = '';
+          state.showOriginal = false;
+          setStatus('تم تحميل الصورة — اكتب التعديل المطلوب أو انتقل للمحرّر اليدوي.', false);
+          syncUI();
+        };
+        reader.readAsDataURL(file);
+      };
+
+      const resetManual = () => {
+        state.brightness = 100;
+        state.contrast = 100;
+        state.saturate = 100;
+        state.warm = 0;
+        state.rotate = 0;
+        state.flipX = false;
+        state.text = '';
+        state.textColor = '#FFFFFF';
+        el('rngBright').value = 100; el('valBright').textContent = '100%';
+        el('rngContrast').value = 100; el('valContrast').textContent = '100%';
+        el('rngSat').value = 100; el('valSat').textContent = '100%';
+        el('rngWarm').value = 0; el('valWarm').textContent = '0%';
+        el('overlayText').value = '';
+        el('overlayColor').value = '#FFFFFF';
+        drawManualCanvas();
+      };
+
+      el('tabAi').onclick = () => { state.tab = 'ai'; syncUI(); };
+      el('tabManual').onclick = () => { if (activeUrl()) { state.tab = 'manual'; syncUI(); } };
+      el('themeBtn').onclick = () => {
+        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+        document.documentElement.setAttribute('data-theme', isLight ? 'dark' : 'light');
+        el('themeBtn').textContent = isLight ? 'فاتح' : 'داكن';
+      };
+      el('uploadBtn').onclick = () => el('fileInput').click();
+      el('fileInput').onchange = (e) => { handleUpload(e.target.files[0]); e.target.value = ''; };
+      el('clearBtn').onclick = () => {
+        state.sourceUrl = null; state.resultUrl = null; state.resultTitle = ''; state.resultCaption = ''; state.tab = 'ai';
+        resetManual(); setStatus('', false); syncUI();
+      };
+      el('compareBtn').onclick = () => { state.showOriginal = !state.showOriginal; syncUI(); };
+      el('generateBtn').onclick = handleGenerate;
+      el('dlPngBtn').onclick = () => dataUrlToBlobDownload('png');
+      el('dlJpgBtn').onclick = () => dataUrlToBlobDownload('jpg');
+      el('dlSvgBtn').onclick = () => dataUrlToBlobDownload('svg');
+
+      el('rngBright').oninput = (e) => { state.brightness = +e.target.value; el('valBright').textContent = state.brightness + '%'; drawManualCanvas(); };
+      el('rngContrast').oninput = (e) => { state.contrast = +e.target.value; el('valContrast').textContent = state.contrast + '%'; drawManualCanvas(); };
+      el('rngSat').oninput = (e) => { state.saturate = +e.target.value; el('valSat').textContent = state.saturate + '%'; drawManualCanvas(); };
+      el('rngWarm').oninput = (e) => { state.warm = +e.target.value; el('valWarm').textContent = state.warm + '%'; drawManualCanvas(); };
+      el('rotBtn').onclick = () => { state.rotate = (state.rotate + 90) % 360; drawManualCanvas(); };
+      el('flipBtn').onclick = () => { state.flipX = !state.flipX; drawManualCanvas(); };
+      el('resetManualBtn').onclick = resetManual;
+      el('overlayText').oninput = (e) => { state.text = e.target.value; drawManualCanvas(); };
+      el('overlayColor').oninput = (e) => { state.textColor = e.target.value; drawManualCanvas(); };
+      el('commitManualBtn').onclick = () => {
+        const out = el('editCanvas').toDataURL('image/png');
+        state.sourceUrl = out;
+        state.resultUrl = out;
+        state.tab = 'ai';
+        setStatus('تم اعتماد التعديل اليدوي. يمكنك الآن متابعة التعديل بالذكاء الاصطناعي.', false);
+        syncUI();
+      };
+
+      syncUI();
+    })();
+  </script>
+</body>
+</html>

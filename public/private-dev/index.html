@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Add Cat AI</title>
+  <meta name="description" content="محرك بحث عربي سريع ونظيف." />
+  <style>
+    :root {
+      --paper: #FFF6EB;
+      --ink: #141210;
+      --orange: #FF4D00;
+      --muted: #6A6158;
+      --line: #E4D7C8;
+      --card: #FFFFFF;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+      min-height: 100vh;
+    }
+    header {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 28px 20px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--ink);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+    }
+    .mark {
+      width: 28px;
+      height: 28px;
+      border: 2px solid var(--ink);
+      background: var(--orange);
+      display: inline-block;
+    }
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 36px 20px 64px;
+    }
+    .search-box {
+      display: flex;
+      gap: 10px;
+      border: 2px solid var(--ink);
+      background: var(--card);
+      padding: 6px;
+    }
+    .search-box input {
+      flex: 1;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: var(--ink);
+      font-size: 16px;
+      padding: 10px 12px;
+      font-family: inherit;
+    }
+    .search-box button {
+      border: 2px solid var(--ink);
+      background: var(--orange);
+      color: #FFF6EB;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 10px 22px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-top: 18px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .tab {
+      border: 1.5px solid var(--line);
+      background: transparent;
+      color: var(--ink);
+      padding: 7px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tab.active {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: var(--paper);
+    }
+    #status {
+      margin-top: 18px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    #results {
+      margin-top: 16px;
+      display: grid;
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1.5px solid var(--ink);
+      padding: 16px 18px;
+    }
+    .card a.title {
+      color: var(--ink);
+      font-size: 17px;
+      font-weight: 700;
+      text-decoration: none;
+      border-bottom: 2px solid var(--orange);
+      padding-bottom: 2px;
+    }
+    .card a.title:hover {
+      color: var(--orange);
+    }
+    .card p {
+      margin: 10px 0 0;
+      font-size: 14px;
+      line-height: 1.7;
+      color: #2D2824;
+    }
+    .meta {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .img-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .img-card {
+      background: var(--card);
+      border: 1.5px solid var(--ink);
+      overflow: hidden;
+      text-decoration: none;
+      color: var(--ink);
+      display: block;
+    }
+    .img-card img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      display: block;
+      background: var(--line);
+    }
+    .img-card span {
+      display: block;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .empty {
+      padding: 40px 20px;
+      border: 1.5px dashed var(--line);
+      color: var(--muted);
+      font-size: 14px;
+      text-align: center;
+    }
+    @media (max-width: 600px) {
+      .search-box { flex-direction: column; }
+      .search-box button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="./index.html">
+      <span class="mark" aria-hidden="true"></span>
+      <span>Add Cat AI</span>
+    </a>
+  </header>
+
+  <main>
+    <form class="search-box" id="searchForm" autocomplete="off">
+      <input id="queryInput" type="search" placeholder="ابحث في الويب، ويكيبيديا، الصور، الفيديو، والأخبار..." aria-label="البحث" />
+      <button type="submit">بحث</button>
+    </form>
+
+    <nav class="tabs" aria-label="تصنيف النتائج">
+      <button type="button" class="tab active" data-tab="all">الكل</button>
+      <button type="button" class="tab" data-tab="images">الصور</button>
+      <button type="button" class="tab" data-tab="videos">الفيديو</button>
+      <button type="button" class="tab" data-tab="news">الأخبار</button>
+    </nav>
+
+    <div id="status"></div>
+    <section id="results">
+      <div class="empty">اكتب أي موضوع بالأعلى للبدء في البحث.</div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const SEARCH_LOG_KEY = 'addcat_user_searches';
+      const form = document.getElementById('searchForm');
+      const input = document.getElementById('queryInput');
+      const resultsEl = document.getElementById('results');
+      const statusEl = document.getElementById('status');
+      const tabBtns = Array.from(document.querySelectorAll('.tab'));
+      let activeTab = 'all';
+
+      function esc(str) {
+        return String(str || '').replace(/[&<>"']/g, (c) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[c]);
+      }
+
+      function stripHtml(str) {
+        return String(str || '').replace(/<[^>]+>/g, '');
+      }
+
+      function recordSearch(q) {
+        try {
+          const list = JSON.parse(localStorage.getItem(SEARCH_LOG_KEY) || '[]');
+          list.unshift({ q, tab: activeTab, at: new Date().toISOString() });
+          localStorage.setItem(SEARCH_LOG_KEY, JSON.stringify(list.slice(0, 100)));
+        } catch (e) {}
+      }
+
+      async function searchAll(q) {
+        const url = 'https://ar.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=10&srsearch=' + encodeURIComponent(q);
+        const res = await fetch(url);
+        const data = await res.json();
+        const items = (data && data.query && data.query.search) || [];
+        if (!items.length) {
+          resultsEl.innerHTML = '<div class="empty">لا توجد نتائج مطابقة في ويكيبيديا. <a href="https://duckduckgo.com/?q=' + encodeURIComponent(q) + '" target="_blank" rel="noopener noreferrer" style="color:#FF4D00;font-weight:700;">ابحث عبر DuckDuckGo</a></div>';
+          return;
+        }
+        statusEl.textContent = 'تم عرض ' + items.length + ' نتيجة عن «' + q + '».';
+        resultsEl.innerHTML = items.map((item) => {
+          const pageUrl = 'https://ar.wikipedia.org/wiki/' + encodeURIComponent(item.title.replace(/ /g, '_'));
+          return '<article class="card">' +
+            '<a class="title" href="' + pageUrl + '" target="_blank" rel="noopener noreferrer">' + esc(item.title) + '</a>' +
+            '<p>' + esc(stripHtml(item.snippet)) + '...</p>' +
+            '<div class="meta">ويكيبيديا العربية</div>' +
+          '</article>';
+        }).join('') +
+        '<article class="card">' +
+          '<a class="title" href="https://duckduckgo.com/?q=' + encodeURIComponent(q) + '" target="_blank" rel="noopener noreferrer">متابعة البحث عن «' + esc(q) + '» في DuckDuckGo</a>' +
+          '<p>نتائج ويب مباشرة خارج ويكيبيديا.</p>' +
+        '</article>';
+      }
+
+      async function searchImages(q) {
+        const url = 'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url|thumburl&iiurlwidth=480&format=json&origin=*&gsrsearch=' + encodeURIComponent(q);
+        const res = await fetch(url);
+        const data = await res.json();
+        const pages = Object.values((data && data.query && data.query.pages) || {});
+        const imgs = pages.map((p) => {
+          const info = (p.imageinfo && p.imageinfo[0]) || {};
+          return { title: (p.title || '').replace(/^File:/, ''), thumb: info.thumburl || info.url, link: info.descriptionurl || info.url };
+        }).filter((i) => i.thumb);
+
+        const extLinks = '<div class="card"><a class="title" href="https://unsplash.com/s/photos/' + encodeURIComponent(q) + '" target="_blank" rel="noopener noreferrer">عرض صور عالية الدقة على Unsplash</a>' +
+          ' · <a class="title" href="https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(q) + '" target="_blank" rel="noopener noreferrer">صور Google</a></div>';
+
+        if (!imgs.length) {
+          resultsEl.innerHTML = extLinks + '<div class="empty">لم نجد صوراً مباشرة في Wikimedia.</div>';
+          return;
+        }
+        statusEl.textContent = 'تم عرض ' + imgs.length + ' صورة.';
+        resultsEl.innerHTML = extLinks + '<div class="img-grid">' + imgs.map((im) =>
+          '<a class="img-card" href="' + esc(im.link) + '" target="_blank" rel="noopener noreferrer">' +
+          '<img src="' + esc(im.thumb) + '" alt="' + esc(im.title) + '" loading="lazy" />' +
+          '<span>' + esc(im.title.slice(0, 46)) + '</span></a>'
+        ).join('') + '</div>';
+      }
+
+      function searchVideos(q) {
+        statusEl.textContent = 'روابط فيديو مباشرة لـ «' + q + '».';
+        resultsEl.innerHTML =
+          '<article class="card"><a class="title" href="https://www.youtube.com/results?search_query=' + encodeURIComponent(q) + '" target="_blank" rel="noopener noreferrer">YouTube — نتائج الفيديو عن «' + esc(q) + '»</a><p>افتح أحدث المقاطع والشروحات مباشرة.</p></article>' +
+          '<article class="card"><a class="title" href="https://www.youtube.com/results?search_query=' + encodeURIComponent(q + ' شرح عربي') + '" target="_blank" rel="noopener noreferrer">YouTube — شروحات عربية عن «' + esc(q) + '»</a><p>فلترة مباشرة للمحتوى العربي.</p></article>';
+      }
+
+      function searchNews(q) {
+        statusEl.textContent = 'روابط أخبار مباشرة لـ «' + q + '».';
+        resultsEl.innerHTML =
+          '<article class="card"><a class="title" href="https://news.google.com/search?q=' + encodeURIComponent(q) + '&hl=ar&gl=JO&ceid=JO:ar" target="_blank" rel="noopener noreferrer">أخبار Google — «' + esc(q) + '»</a><p>تغطية إخبارية محدثة بالعربية والأردن.</p></article>' +
+          '<article class="card"><a class="title" href="https://www.bing.com/news/search?q=' + encodeURIComponent(q) + '" target="_blank" rel="noopener noreferrer">أخبار Bing — «' + esc(q) + '»</a><p>مصادر إخبارية إضافية حول العالم.</p></article>';
+      }
+
+      async function runSearch() {
+        const q = (input.value || '').trim();
+        if (!q) return;
+        recordSearch(q);
+        statusEl.textContent = 'جارٍ البحث...';
+        try {
+          if (activeTab === 'all') await searchAll(q);
+          else if (activeTab === 'images') await searchImages(q);
+          else if (activeTab === 'videos') searchVideos(q);
+          else if (activeTab === 'news') searchNews(q);
+        } catch (err) {
+          statusEl.textContent = 'تعذّر الاتصال مؤقتاً. تأكد من الإنترنت.';
+          resultsEl.innerHTML = '<div class="empty">حدث خطأ أثناء جلب النتائج.</div>';
+        }
+      }
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          tabBtns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeTab = btn.dataset.tab || 'all';
+          if (input.value.trim()) runSearch();
+        });
+      });
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        runSearch();
+      });
+    })();
+  </script>
+</body>
+</html>

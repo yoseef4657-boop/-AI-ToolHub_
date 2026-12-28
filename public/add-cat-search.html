@@ -1,0 +1,1279 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add Cat AI — محرك البحث العربي</title>
+  <meta name="description" content="محرك بحث Add Cat AI العربي السريع: بحث ويكيبيديا، صور، فيديو يوتيوب، أخبار الأردن، خرائط المفرق، وترجمة فورية." />
+  <meta name="theme-color" content="#FF4D00" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Add Cat AI" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141210'/%3E%3Cpath d='M16 44V22l8 8h16l8-8v22H16z' fill='none' stroke='%23FFF6EB' stroke-width='4' stroke-linejoin='miter'/%3E%3Crect x='23' y='34' width='5' height='5' fill='%23FF4D00'/%3E%3Crect x='36' y='34' width='5' height='5' fill='%23FFF6EB'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Add%20Cat%20AI%20Search%22%2C%22short_name%22%3A%22Add%20Cat%20AI%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22dir%22%3A%22rtl%22%2C%22lang%22%3A%22ar%22%2C%22background_color%22%3A%22%23FFF6EB%22%2C%22theme_color%22%3A%22%23FF4D00%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%200%20192%20192%27%253E%253Crect%2520width%3D%27192%27%2520height%3D%27192%27%2520rx%3D%2740%27%2520fill%3D%27%2523141210%27%2F%253E%253Cpath%2520d%3D%27M48%20132V66l24%2024h48l24-24v66H48z%27%2520fill%3D%27none%27%2520stroke%3D%27%2523FFF6EB%27%2520stroke-width%3D%2712%27%2F%253E%253Crect%2520x%3D%2769%27%2520y%3D%27102%27%2520width%3D%2716%27%2520height%3D%2716%27%2520fill%3D%27%2523FF4D00%27%2F%253E%253Crect%2520x%3D%27107%27%2520y%3D%27102%27%2520width%3D%2716%27%2520height%3D%2716%27%2520fill%3D%27%2523FFF6EB%27%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FFF6EB;
+      --surface: #FFFFFF;
+      --surface-alt: #F6ECDF;
+      --ink: #141210;
+      --ink-muted: #5C554E;
+      --border: #DFD2C3;
+      --border-strong: #141210;
+      --accent: #FF4D00;
+      --accent-ink: #FFF6EB;
+      --font-display: "Readex Pro", "IBM Plex Sans Arabic", system-ui, sans-serif;
+      --font-body: "IBM Plex Sans Arabic", system-ui, sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #141210;
+      --surface: #1D1A17;
+      --surface-alt: #25211D;
+      --ink: #FFF6EB;
+      --ink-muted: #B6ABA0;
+      --border: #332E29;
+      --border-strong: #FFF6EB;
+      --accent: #FF4D00;
+      --accent-ink: #FFF6EB;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      min-height: 100%;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea, select { font-family: inherit; color: inherit; }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header */
+    header {
+      border-bottom: 1px solid var(--border);
+      background-color: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 18px;
+      white-space: nowrap;
+      cursor: pointer;
+      background: none;
+      border: 0;
+      padding: 0;
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      background: var(--accent);
+      display: inline-block;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      height: 38px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+
+    .icon-btn:hover { border-color: var(--border-strong); }
+    .icon-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 600;
+    }
+    .icon-btn.primary:hover { opacity: 0.92; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      padding-bottom: 0;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab {
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 140ms ease, border-color 140ms ease;
+    }
+
+    .tab:hover { color: var(--ink); }
+    .tab.active {
+      color: var(--ink);
+      border-bottom-color: var(--accent);
+    }
+
+    /* Main / Hero */
+    main { padding: 36px 0 64px; }
+
+    .hero {
+      max-width: 720px;
+      margin: 0 auto 36px;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 5vw, 44px);
+      font-weight: 700;
+      line-height: 1.2;
+      margin: 0 0 12px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      color: var(--ink-muted);
+      font-size: 15px;
+      margin: 0 0 24px;
+    }
+
+    .hero-accent { color: var(--accent); }
+
+    /* Search Box */
+    .search-wrap {
+      position: relative;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .search-form {
+      display: flex;
+      align-items: stretch;
+      border: 2px solid var(--border-strong);
+      background: var(--surface);
+    }
+
+    .search-form input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      padding: 14px 16px;
+      font-size: 16px;
+      outline: none;
+    }
+
+    .search-btn-voice {
+      border: 0;
+      border-right: 1px solid var(--border);
+      background: transparent;
+      width: 48px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+    }
+
+    .search-btn-voice.listening {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .search-btn-go {
+      border: 0;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 700;
+      font-size: 15px;
+      padding: 0 24px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .search-btn-go:hover { opacity: 0.92; }
+
+    /* Autocomplete dropdown */
+    .suggestions {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      left: 0;
+      background: var(--surface);
+      border: 2px solid var(--border-strong);
+      border-top: 0;
+      z-index: 30;
+      display: none;
+      text-align: right;
+    }
+    .suggestions.open { display: block; }
+
+    .suggestion-item {
+      width: 100%;
+      text-align: right;
+      border: 0;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      padding: 11px 16px;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .suggestion-item:last-child { border-bottom: 0; }
+    .suggestion-item:hover, .suggestion-item.active {
+      background: var(--surface-alt);
+    }
+
+    /* Section & Results */
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 28px 0 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-head h2 {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .section-meta {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    /* Trending Jordan */
+    .trending-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+
+    .trend-card {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 16px;
+      text-align: right;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 140ms ease;
+    }
+
+    .trend-card:hover { border-color: var(--accent); }
+    .trend-num {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .trend-title { font-weight: 700; font-size: 15px; }
+    .trend-sub { font-size: 12px; color: var(--ink-muted); }
+
+    /* External Launch Strip */
+    .quick-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .chip-link {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip-link:hover {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    .chip-link.accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    /* Wiki Results */
+    .result-list {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--border);
+    }
+
+    .result-item {
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .result-domain {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .result-title {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--ink);
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+
+    .result-title:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .result-snippet {
+      font-size: 14px;
+      color: var(--ink-muted);
+      margin: 0;
+      max-width: 68ch;
+    }
+
+    .result-thumb {
+      width: 112px;
+      height: 84px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: block;
+    }
+
+    /* Image Grid */
+    .image-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .image-card {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .image-card img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      background: var(--surface-alt);
+      display: block;
+    }
+
+    .image-card-meta {
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      border-top: 1px solid var(--border);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Map */
+    .map-frame {
+      width: 100%;
+      height: 440px;
+      border: 2px solid var(--border-strong);
+      background: var(--surface-alt);
+      display: block;
+    }
+
+    /* Translator */
+    .translator-box {
+      border: 2px solid var(--border-strong);
+      background: var(--surface);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .trans-col {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .trans-col + .trans-col {
+      border-right: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+
+    .trans-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .trans-textarea {
+      width: 100%;
+      min-height: 150px;
+      border: 0;
+      background: transparent;
+      resize: vertical;
+      font-size: 16px;
+      outline: none;
+    }
+
+    .trans-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .notice {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 20px;
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    .panel-hidden { display: none !important; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: var(--bg);
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+      z-index: 99;
+    }
+    .toast.show { display: block; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .translator-box { grid-template-columns: 1fr; }
+      .trans-col + .trans-col {
+        border-right: 0;
+        border-top: 1px solid var(--border);
+      }
+      .result-item { grid-template-columns: 1fr; }
+      .result-thumb { width: 100%; height: 180px; }
+      .search-btn-go { padding: 0 16px; font-size: 14px; }
+      .hide-mobile { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="topbar">
+        <button type="button" class="brand" id="brandBtn" aria-label="العودة للرئيسية">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>Add Cat AI</span>
+        </button>
+
+        <div class="top-actions">
+          <button type="button" class="icon-btn" id="shareBtn" title="مشاركة">
+            <span>مشاركة</span>
+          </button>
+          <button type="button" class="icon-btn primary" id="installBtn" title="تثبيت التطبيق">
+            <span>تثبيت</span>
+          </button>
+          <button type="button" class="icon-btn" id="themeBtn" aria-label="تبديل الوضع الليلي">
+            <span id="themeLabel">داكن</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="أقسام البحث">
+        <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="all">الكل</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="images">صور</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="videos">فيديو</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="news">أخبار</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="maps">خرائط</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="translate">ترجمة</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <!-- Hero & Search -->
+      <section class="hero" id="heroSection">
+        <h1>ابحث بوضوح وسرعة<span class="hero-accent">.</span></h1>
+        <p>معرفة موثوقة من ويكيبيديا، صور حقيقية، أخبار الأردن، خرائط المفرق، وترجمة فورية.</p>
+      </section>
+
+      <div class="search-wrap" id="searchBarWrap">
+        <form class="search-form" id="searchForm" autocomplete="off">
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="اكتب ما تريد البحث عنه..."
+            aria-label="مربع البحث"
+            aria-autocomplete="list"
+            aria-controls="suggestionsBox"
+          />
+          <button type="button" class="search-btn-voice" id="voiceBtn" title="بحث صوتي" aria-label="بحث صوتي">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <path d="M12 19v3"/>
+            </svg>
+          </button>
+          <button type="submit" class="search-btn-go">بحث</button>
+        </form>
+        <div class="suggestions" id="suggestionsBox" role="listbox" aria-label="اقتراحات البحث"></div>
+      </div>
+
+      <!-- TAB: ALL -->
+      <section id="panel-all">
+        <div id="allResultsWrap" class="panel-hidden">
+          <div class="section-head">
+            <h2 id="allResultsTitle">نتائج البحث</h2>
+            <span class="section-meta" id="allResultsMeta"></span>
+          </div>
+          <div class="quick-links" id="allQuickLinks"></div>
+          <div class="result-list" id="wikiResults"></div>
+        </div>
+
+        <div id="homeTrending">
+          <div class="section-head">
+            <h2>الأكثر تداولاً في الأردن الآن</h2>
+            <span class="section-meta">5 مواضيع مقترحة</span>
+          </div>
+          <div class="trending-grid" id="trendingGrid"></div>
+        </div>
+      </section>
+
+      <!-- TAB: IMAGES -->
+      <section id="panel-images" class="panel-hidden">
+        <div class="section-head">
+          <h2>صور حقيقية</h2>
+          <span class="section-meta" id="imagesMeta">ويكيميديا + روابط Unsplash وGoogle Images</span>
+        </div>
+        <div class="quick-links" id="imageQuickLinks"></div>
+        <div class="image-grid" id="imagesGrid"></div>
+      </section>
+
+      <!-- TAB: VIDEOS -->
+      <section id="panel-videos" class="panel-hidden">
+        <div class="section-head">
+          <h2>البحث في فيديو YouTube</h2>
+          <span class="section-meta">يفتح مباشرة في YouTube</span>
+        </div>
+        <div id="videosContent"></div>
+      </section>
+
+      <!-- TAB: NEWS -->
+      <section id="panel-news" class="panel-hidden">
+        <div class="section-head">
+          <h2>أخبار الأردن — Google News</h2>
+          <span class="section-meta">تغطية محلية وعاجلة</span>
+        </div>
+        <div id="newsContent"></div>
+      </section>
+
+      <!-- TAB: MAPS -->
+      <section id="panel-maps" class="panel-hidden">
+        <div class="section-head">
+          <h2>خرائط OpenStreetMap — المفرق، الأردن</h2>
+          <span class="section-meta">32.3429°N, 36.2080°E</span>
+        </div>
+        <div class="quick-links" id="mapQuickLinks"></div>
+        <iframe
+          id="osmMap"
+          class="map-frame"
+          title="خريطة المفرق الأردن"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          src="https://www.openstreetmap.org/export/embed.html?bbox=36.14%2C32.30%2C36.28%2C32.39&layer=mapnik&marker=32.3429%2C36.2080"
+        ></iframe>
+      </section>
+
+      <!-- TAB: TRANSLATE -->
+      <section id="panel-translate" class="panel-hidden">
+        <div class="section-head">
+          <h2>ترجمة فورية — MyMemory</h2>
+          <span class="section-meta" id="transPairLabel">العربية ← الإنجليزية</span>
+        </div>
+        <div class="translator-box">
+          <div class="trans-col">
+            <div class="trans-label">
+              <span id="fromLangLabel">النص بالعربية</span>
+              <button type="button" class="icon-btn" id="clearTransBtn">مسح</button>
+            </div>
+            <textarea id="transInput" class="trans-textarea" placeholder="اكتب جملة عربية لترجمتها إلى الإنجليزية..."></textarea>
+          </div>
+          <div class="trans-col">
+            <div class="trans-label">
+              <span id="toLangLabel">الترجمة الإنجليزية</span>
+              <button type="button" class="icon-btn" id="copyTransBtn">نسخ</button>
+            </div>
+            <textarea id="transOutput" class="trans-textarea" dir="ltr" readonly placeholder="ستظهر الترجمة هنا..."></textarea>
+          </div>
+        </div>
+        <div class="trans-bar">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="icon-btn primary" id="runTransBtn">ترجم الآن</button>
+            <button type="button" class="icon-btn" id="swapLangBtn">تبديل اللغة ⇄</button>
+          </div>
+          <span class="section-meta" id="transStatus">جاهز للترجمة عبر MyMemory API</span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>Add Cat AI Search — تطوير Team 16 Eye</span>
+      <span>يعمل كملف index.html واحد جاهز للنشر على Netlify</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const TRENDING_JORDAN = [
+        { title: 'المفرق الأردن', sub: 'أخبار ومعالم المدينة' },
+        { title: 'البتراء', sub: 'السياحة والتاريخ الأردني' },
+        { title: 'جامعة آل البيت', sub: 'التعليم والقبول في المفرق' },
+        { title: 'المنتخب الأردني لكرة القدم', sub: 'أحدث النتائج والأخبار' },
+        { title: 'طقس الأردن اليوم', sub: 'توقعات الحرارة والأمطار' }
+      ];
+
+      let activeTab = 'all';
+      let currentQuery = '';
+      let transDir = 'ar|en';
+      let acTimer = null;
+      let deferredInstallPrompt = null;
+      let acIndex = -1;
+
+      const $ = (id) => document.getElementById(id);
+      const toastEl = $('toast');
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2400);
+      }
+
+      // Theme persistence
+      const savedTheme = localStorage.getItem('addcat_search_theme');
+      if (savedTheme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        $('themeLabel').textContent = 'فاتح';
+      }
+      $('themeBtn').addEventListener('click', () => {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        if (isDark) {
+          document.documentElement.removeAttribute('data-theme');
+          localStorage.setItem('addcat_search_theme', 'light');
+          $('themeLabel').textContent = 'داكن';
+        } else {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          localStorage.setItem('addcat_search_theme', 'dark');
+          $('themeLabel').textContent = 'فاتح';
+        }
+      });
+
+      // PWA Install
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+      $('installBtn').addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+        } else {
+          showToast('من قائمة المتصفح اختر "إضافة إلى الشاشة الرئيسية" لتثبيت التطبيق');
+        }
+      });
+
+      // Share button
+      $('shareBtn').addEventListener('click', async () => {
+        const shareData = {
+          title: 'Add Cat AI — محرك البحث العربي',
+          text: currentQuery ? 'نتائج البحث عن: ' + currentQuery : 'جرّب محرك بحث Add Cat AI السريع',
+          url: window.location.href
+        };
+        try {
+          if (navigator.share) {
+            await navigator.share(shareData);
+          } else {
+            await navigator.clipboard.writeText(window.location.href);
+            showToast('تم نسخ رابط الصفحة للمشاركة');
+          }
+        } catch {
+          // User cancelled share
+        }
+      });
+
+      // Helpers for safe DOM creation
+      function makeLink(href, text, cls) {
+        const a = document.createElement('a');
+        a.href = href;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.className = cls;
+        a.textContent = text;
+        return a;
+      }
+
+      // Tabs switching
+      function setTab(tabName) {
+        activeTab = tabName;
+        document.querySelectorAll('.tab').forEach((btn) => {
+          const isAct = btn.getAttribute('data-tab') === tabName;
+          btn.classList.toggle('active', isAct);
+          btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+        });
+        ['all', 'images', 'videos', 'news', 'maps', 'translate'].forEach((t) => {
+          $('panel-' + t).classList.toggle('panel-hidden', t !== tabName);
+        });
+        $('heroSection').classList.toggle('panel-hidden', Boolean(currentQuery) || tabName !== 'all');
+        $('searchBarWrap').classList.toggle('panel-hidden', tabName === 'translate');
+        if (tabName === 'images') renderImagesTab(currentQuery || 'المفرق الأردن');
+        if (tabName === 'videos') renderVideosTab(currentQuery);
+        if (tabName === 'news') renderNewsTab(currentQuery);
+        if (tabName === 'maps') renderMapsTab(currentQuery);
+      }
+
+      document.querySelectorAll('.tab').forEach((btn) => {
+        btn.addEventListener('click', () => setTab(btn.getAttribute('data-tab')));
+      });
+
+      $('brandBtn').addEventListener('click', () => {
+        currentQuery = '';
+        $('searchInput').value = '';
+        $('allResultsWrap').classList.add('panel-hidden');
+        $('homeTrending').classList.remove('panel-hidden');
+        setTab('all');
+      });
+
+      // Render Trending Jordan
+      function renderTrending() {
+        const grid = $('trendingGrid');
+        grid.textContent = '';
+        TRENDING_JORDAN.forEach((item, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'trend-card';
+          const num = document.createElement('span');
+          num.className = 'trend-num';
+          num.textContent = '0' + (idx + 1);
+          const title = document.createElement('span');
+          title.className = 'trend-title';
+          title.textContent = item.title;
+          const sub = document.createElement('span');
+          sub.className = 'trend-sub';
+          sub.textContent = item.sub;
+          btn.append(num, title, sub);
+          btn.addEventListener('click', () => runSearch(item.title));
+          grid.appendChild(btn);
+        });
+      }
+
+      // Live Wikipedia Search (All tab)
+      async function searchWikipedia(q) {
+        const wrap = $('allResultsWrap');
+        const list = $('wikiResults');
+        const quick = $('allQuickLinks');
+        wrap.classList.remove('panel-hidden');
+        $('homeTrending').classList.add('panel-hidden');
+        $('heroSection').classList.add('panel-hidden');
+        $('allResultsTitle').textContent = 'نتائج البحث عن: ' + q;
+        $('allResultsMeta').textContent = 'جاري البحث...';
+
+        quick.textContent = '';
+        quick.appendChild(
+          makeLink(
+            'https://duckduckgo.com/?q=' + encodeURIComponent(q),
+            'بحث كامل في DuckDuckGo ↗',
+            'chip-link accent'
+          )
+        );
+        quick.appendChild(
+          makeLink(
+            'https://www.google.com/search?q=' + encodeURIComponent(q) + '&hl=ar',
+            'فتح في Google ↗',
+            'chip-link'
+          )
+        );
+        quick.appendChild(
+          makeLink(
+            'https://www.youtube.com/results?search_query=' + encodeURIComponent(q),
+            'فيديوهات YouTube ↗',
+            'chip-link'
+          )
+        );
+
+        list.textContent = '';
+        try {
+          const url =
+            'https://ar.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=' +
+            encodeURIComponent(q) +
+            '&gsrlimit=8&prop=extracts|pageimages|info&inprop=url&exintro=1&explaintext=1&exchars=240&piprop=thumbnail&pithumbsize=240&format=json&origin=*';
+          const res = await fetch(url);
+          const data = await res.json();
+          const pages = data && data.query && data.query.pages ? Object.values(data.query.pages) : [];
+          pages.sort((a, b) => (a.index || 0) - (b.index || 0));
+
+          if (!pages.length) {
+            $('allResultsMeta').textContent = 'لا توجد مقالات ويكيبيديا مطابقة';
+            const empty = document.createElement('div');
+            empty.className = 'notice';
+            empty.textContent = 'لم نعثر على نتائج مباشرة في ويكيبيديا العربية — يمكنك فتح النتائج الكاملة في DuckDuckGo أعلاه.';
+            list.appendChild(empty);
+            return;
+          }
+
+          $('allResultsMeta').textContent = pages.length + ' نتائج من ويكيبيديا العربية';
+          pages.forEach((p) => {
+            const row = document.createElement('article');
+            row.className = 'result-item';
+            const body = document.createElement('div');
+
+            const dom = document.createElement('div');
+            dom.className = 'result-domain';
+            dom.textContent = 'ar.wikipedia.org · موسوعة حرة';
+
+            const link = makeLink(
+              p.fullurl || 'https://ar.wikipedia.org/wiki/' + encodeURIComponent(p.title),
+              p.title,
+              'result-title'
+            );
+
+            const snip = document.createElement('p');
+            snip.className = 'result-snippet';
+            snip.textContent = p.extract || 'اضغط لفتح المقال الكامل على ويكيبيديا.';
+
+            body.append(dom, link, snip);
+            row.appendChild(body);
+
+            if (p.thumbnail && p.thumbnail.source) {
+              const img = document.createElement('img');
+              img.src = p.thumbnail.source;
+              img.alt = p.title;
+              img.loading = 'lazy';
+              img.className = 'result-thumb';
+              img.referrerPolicy = 'no-referrer';
+              row.appendChild(img);
+            }
+            list.appendChild(row);
+          });
+        } catch {
+          $('allResultsMeta').textContent = 'تعذّر الاتصال بويكيبيديا';
+          const err = document.createElement('div');
+          err.className = 'notice';
+          err.textContent = 'حدث خطأ أثناء الاتصال — اضغط على رابط DuckDuckGo أعلاه للحصول على النتائج.';
+          list.appendChild(err);
+        }
+      }
+
+      // Images Tab (Real Wikimedia photos + Unsplash / Google Images links)
+      async function renderImagesTab(q) {
+        const quick = $('imageQuickLinks');
+        const grid = $('imagesGrid');
+        quick.textContent = '';
+        quick.appendChild(
+          makeLink(
+            'https://unsplash.com/s/photos/' + encodeURIComponent(q),
+            'صور Unsplash ↗',
+            'chip-link accent'
+          )
+        );
+        quick.appendChild(
+          makeLink(
+            'https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(q),
+            'صور Google Images ↗',
+            'chip-link'
+          )
+        );
+        grid.textContent = '';
+        $('imagesMeta').textContent = 'جاري جلب صور حقيقية عن: ' + q;
+        try {
+          const url =
+            'https://ar.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=' +
+            encodeURIComponent(q) +
+            '&gsrlimit=12&prop=pageimages|info&inprop=url&piprop=thumbnail&pithumbsize=500&format=json&origin=*';
+          const res = await fetch(url);
+          const data = await res.json();
+          const pages = data && data.query && data.query.pages
+            ? Object.values(data.query.pages).filter((p) => p.thumbnail && p.thumbnail.source)
+            : [];
+          if (!pages.length) {
+            $('imagesMeta').textContent = 'افتح Unsplash أو Google Images لعرض المزيد';
+            const n = document.createElement('div');
+            n.className = 'notice';
+            n.textContent = 'اضغط على روابط Unsplash أو Google Images بالأعلى لعرض آلاف الصور عالية الدقة.';
+            grid.appendChild(n);
+            return;
+          }
+          $('imagesMeta').textContent = pages.length + ' صورة حقيقية · ' + q;
+          pages.forEach((p) => {
+            const card = makeLink(
+              p.fullurl || 'https://ar.wikipedia.org/wiki/' + encodeURIComponent(p.title),
+              '',
+              'image-card'
+            );
+            const img = document.createElement('img');
+            img.src = p.thumbnail.source;
+            img.alt = p.title;
+            img.loading = 'lazy';
+            img.referrerPolicy = 'no-referrer';
+            const cap = document.createElement('div');
+            cap.className = 'image-card-meta';
+            cap.textContent = p.title;
+            card.append(img, cap);
+            grid.appendChild(card);
+          });
+        } catch {
+          $('imagesMeta').textContent = 'يمكنك التصفح عبر Unsplash أو Google Images';
+        }
+      }
+
+      // Videos Tab (YouTube search)
+      function renderVideosTab(q) {
+        const term = q || 'الأردن المفرق';
+        const wrap = $('videosContent');
+        wrap.textContent = '';
+        const quick = document.createElement('div');
+        quick.className = 'quick-links';
+        quick.appendChild(
+          makeLink(
+            'https://www.youtube.com/results?search_query=' + encodeURIComponent(term),
+            'مشاهدة نتائج YouTube عن «' + term + '» ↗',
+            'chip-link accent'
+          )
+        );
+        const topics = ['أخبار الأردن اليوم', 'تعلم البرمجة بالعربي', 'السياحة في المفرق', 'الذكاء الاصطناعي بالعربي'];
+        topics.forEach((t) => {
+          quick.appendChild(
+            makeLink(
+              'https://www.youtube.com/results?search_query=' + encodeURIComponent(t),
+              t + ' ↗',
+              'chip-link'
+            )
+          );
+        });
+        const info = document.createElement('div');
+        info.className = 'notice';
+        info.textContent = 'اضغط على أي رابط أعلاه لفتح نتائج الفيديو مباشرة على YouTube بدون إعلانات إضافية أو تشتيت.';
+        wrap.append(quick, info);
+      }
+
+      // News Tab (Google News Jordan)
+      function renderNewsTab(q) {
+        const wrap = $('newsContent');
+        wrap.textContent = '';
+        const quick = document.createElement('div');
+        quick.className = 'quick-links';
+        const newsUrl = q
+          ? 'https://news.google.com/search?q=' + encodeURIComponent(q + ' الأردن') + '&hl=ar&gl=JO&ceid=JO:ar'
+          : 'https://news.google.com/topstories?hl=ar&gl=JO&ceid=JO:ar';
+        quick.appendChild(
+          makeLink(
+            newsUrl,
+            q ? 'أخبار الأردن عن «' + q + '» ↗' : 'أهم أخبار الأردن الآن ↗',
+            'chip-link accent'
+          )
+        );
+        ['المفرق', 'عمان', 'اقتصاد الأردن', 'تقنية'].forEach((t) => {
+          quick.appendChild(
+            makeLink(
+              'https://news.google.com/search?q=' + encodeURIComponent(t) + '&hl=ar&gl=JO&ceid=JO:ar',
+              t + ' ↗',
+              'chip-link'
+            )
+          );
+        });
+        const info = document.createElement('div');
+        info.className = 'notice';
+        info.textContent = 'مصدر الأخبار: Google News النسخة الأردنية (hl=ar&gl=JO) لمتابعة آخر المستجدات المحلية والعربية.';
+        wrap.append(quick, info);
+      }
+
+      // Maps Tab (OpenStreetMap Mafraq, Jordan)
+      function renderMapsTab(q) {
+        const quick = $('mapQuickLinks');
+        quick.textContent = '';
+        const searchTerm = q ? q + ' المفرق الأردن' : 'المفرق الأردن';
+        quick.appendChild(
+          makeLink(
+            'https://www.openstreetmap.org/search?query=' + encodeURIComponent(searchTerm),
+            'بحث على OpenStreetMap ↗',
+            'chip-link accent'
+          )
+        );
+        quick.appendChild(
+          makeLink(
+            'https://www.google.com/maps/search/' + encodeURIComponent(searchTerm),
+            'فتح في Google Maps ↗',
+            'chip-link'
+          )
+        );
+      }
+
+      // Search Entry
+      function runSearch(query) {
+        const q = (query || '').trim();
+        if (!q) return;
+        currentQuery = q;
+        $('searchInput').value = q;
+        closeSuggestions();
+        if (activeTab === 'images') renderImagesTab(q);
+        else if (activeTab === 'videos') renderVideosTab(q);
+        else if (activeTab === 'news') renderNewsTab(q);
+        else if (activeTab === 'maps') renderMapsTab(q);
+        else {
+          setTab('all');
+          searchWikipedia(q);
+        }
+      }
+
+      $('searchForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        runSearch($('searchInput').value);
+      });
+
+      // Live Autocomplete via Wikipedia OpenSearch
+      function closeSuggestions() {
+        $('suggestionsBox').classList.remove('open');
+        $('suggestionsBox').textContent = '';
+        acIndex = -1;
+      }
+
+      $('searchInput').addEventListener('input', () => {
+        const val = $('searchInput').value.trim();
+        clearTimeout(acTimer);
+        if (val.length < 2) {
+          closeSuggestions();
+          return;
+        }
+        acTimer = setTimeout(async () => {
+          try {
+            const res = await fetch(
+              'https://ar.wikipedia.org/w/api.php?action=opensearch&search=' +
+                encodeURIComponent(val) +
+                '&limit=6&format=json&origin=*'
+            );
+            const data = await res.json();
+            const list = Array.isArray(data && data[1]) ? data[1] : [];
+            const box = $('suggestionsBox');
+            box.textContent = '';
+            if (!list.length) {
+              closeSuggestions();
+              return;
+            }
+            list.forEach((item) => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'suggestion-item';
+              btn.setAttribute('role', 'option');
+              btn.textContent = item;
+              btn.addEventListener('click', () => runSearch(item));
+              box.appendChild(btn);
+            });
+            box.classList.add('open');
+            acIndex = -1;
+          } catch {
+            closeSuggestions();
+          }
+        }, 180);
+      });
+
+      $('searchInput').addEventListener('keydown', (e) => {
+        const items = Array.from($('suggestionsBox').querySelectorAll('.suggestion-item'));
+        if (!items.length) return;
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          acIndex = (acIndex + 1) % items.length;
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          acIndex = (acIndex - 1 + items.length) % items.length;
+        } else if (e.key === 'Escape') {
+          closeSuggestions();
+          return;
+        } else {
+          return;
+        }
+        items.forEach((el, i) => el.classList.toggle('active', i === acIndex));
+        if (acIndex >= 0) $('searchInput').value = items[acIndex].textContent;
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!$('searchBarWrap').contains(e.target)) closeSuggestions();
+      });
+
+      // Voice Search (Web Speech API)
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      $('voiceBtn').addEventListener('click', () => {
+        if (!SpeechRecognition) {
+          showToast('المتصفح لا يدعم البحث الصوتي');
+          return;
+        }
+        const rec = new SpeechRecognition();
+        rec.lang = 'ar-JO';
+        rec.interimResults = false;
+        $('voiceBtn').classList.add('listening');
+        showToast('تحدث الآن...');
+        rec.onresult = (event) => {
+          const text = event.results && event.results[0] && event.results[0][0]
+            ? event.results[0][0].transcript
+            : '';
+          if (text) runSearch(text);
+        };
+        rec.onerror = () => showToast('تعذّر التقاط الصوت، حاول مرة أخرى');
+        rec.onend = () => $('voiceBtn').classList.remove('listening');
+        rec.start();
+      });
+
+      // Translator (MyMemory API)
+      async function runTranslate() {
+        const text = $('transInput').value.trim();
+        if (!text) return;
+        $('transStatus').textContent = 'جاري الترجمة...';
+        try {
+          const url =
+            'https://api.mymemory.translated.net/get?q=' +
+            encodeURIComponent(text) +
+            '&langpair=' +
+            encodeURIComponent(transDir);
+          const res = await fetch(url);
+          const data = await res.json();
+          const out = data && data.responseData ? data.responseData.translatedText : '';
+          $('transOutput').value = out || '';
+          $('transStatus').textContent = out ? 'تمت الترجمة عبر MyMemory' : 'تعذّر العثور على ترجمة';
+        } catch {
+          $('transStatus').textContent = 'فشل الاتصال بخدمة الترجمة';
+        }
+      }
+
+      $('runTransBtn').addEventListener('click', runTranslate);
+      $('clearTransBtn').addEventListener('click', () => {
+        $('transInput').value = '';
+        $('transOutput').value = '';
+      });
+      $('copyTransBtn').addEventListener('click', async () => {
+        if (!$('transOutput').value) return;
+        await navigator.clipboard.writeText($('transOutput').value);
+        showToast('تم نسخ الترجمة');
+      });
+      $('swapLangBtn').addEventListener('click', () => {
+        transDir = transDir === 'ar|en' ? 'en|ar' : 'ar|en';
+        const isArToEn = transDir === 'ar|en';
+        $('transPairLabel').textContent = isArToEn ? 'العربية ← الإنجليزية' : 'الإنجليزية ← العربية';
+        $('fromLangLabel').textContent = isArToEn ? 'النص بالعربية' : 'النص بالإنجليزية';
+        $('toLangLabel').textContent = isArToEn ? 'الترجمة الإنجليزية' : 'الترجمة العربية';
+        $('transInput').dir = isArToEn ? 'rtl' : 'ltr';
+        $('transOutput').dir = isArToEn ? 'ltr' : 'rtl';
+        $('transInput').placeholder = isArToEn
+          ? 'اكتب جملة عربية لترجمتها إلى الإنجليزية...'
+          : 'Write an English sentence to translate to Arabic...';
+        const prevOut = $('transOutput').value;
+        $('transOutput').value = $('transInput').value;
+        $('transInput').value = prevOut;
+      });
+
+      // Init
+      renderTrending();
+      renderMapsTab('');
+    })();
+  </script>
+</body>
+</html>

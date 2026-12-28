@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add كات اي اي — لوحة المطوّر الخاصة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0B0B0D;
+      --surface: #131317;
+      --subtle: #1B1B22;
+      --border: #2A2A33;
+      --text: #F4F4F5;
+      --muted: #9898A4;
+      --accent: #FFFFFF;
+      --accent-ink: #0B0B0D;
+      --danger: #F87171;
+      --ok: #E4E4E7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      height: 56px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .brand { font-weight: 700; font-size: 13px; white-space: nowrap; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .btn:hover:not(:disabled) { background: var(--subtle); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .login-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      display: grid;
+      gap: 12px;
+    }
+    input[type="password"], input[type="text"], textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      padding: 9px 11px;
+      outline: none;
+    }
+    input:focus, textarea:focus { border-color: var(--accent); }
+    .ide {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1.05fr 1.25fr 0.78fr;
+      overflow: hidden;
+    }
+    @media (max-width: 980px) {
+      body { height: auto; min-height: 100vh; }
+      .ide { grid-template-columns: 1fr; overflow: visible; }
+      .col { min-height: 420px; border-left: 0 !important; border-bottom: 1px solid var(--border); }
+    }
+    .col {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      border-left: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .col:last-child { border-left: 0; }
+    .col-hdr {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .scroll { flex: 1; overflow-y: auto; padding: 12px; }
+    .msg {
+      padding: 10px 12px;
+      border-radius: 9px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .msg.user { background: var(--subtle); }
+    .sources { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 5px; }
+    .src-link {
+      font-size: 10px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 5px;
+      text-decoration: none;
+    }
+    .src-link:hover { color: var(--text); border-color: var(--muted); }
+    .composer {
+      border-top: 1px solid var(--border);
+      padding: 10px;
+      background: var(--surface);
+      display: grid;
+      gap: 8px;
+    }
+    .code-area {
+      flex: 1;
+      width: 100%;
+      border: 0;
+      border-radius: 0;
+      resize: none;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11px;
+      line-height: 1.55;
+      direction: ltr;
+      text-align: left;
+      padding: 12px;
+      background: var(--bg);
+      color: #E4E4E7;
+    }
+    iframe { flex: 1; width: 100%; border: 0; background: #fff; }
+    .item {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .muted { color: var(--muted); font-size: 11px; }
+    .err { color: var(--danger); font-size: 11px; }
+    .hidden { display: none !important; }
+    label.chk { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Add كات اي اي — لوحة المطوّر الخاصة (Port 8001)</div>
+    <div id="topActions" class="row hidden">
+      <button id="checkUpdateBtn" type="button" class="btn">فحص التحديثات</button>
+      <a href="/user-preview" target="_blank" class="btn">معاينة المستخدمين</a>
+      <button id="logoutBtn" type="button" class="btn">خروج</button>
+    </div>
+  </header>
+
+  <div id="loginView" class="login-wrap">
+    <form id="loginForm" class="login-card">
+      <div style="font-size:15px; font-weight:700;">دخول المطوّر الخاص</div>
+      <div class="muted">أدخل كلمة مرور خادم المطورين (DEV_PASSWORD من .env).</div>
+      <input id="pwInput" type="password" placeholder="كلمة المرور..." required />
+      <button type="submit" class="btn btn-primary" style="padding:9px; font-size:12px;">دخول</button>
+      <div id="loginErr" class="err"></div>
+    </form>
+  </div>
+
+  <div id="ideView" class="ide hidden">
+    <!-- Left: Gemini Dev Chat with Live Web -->
+    <section class="col">
+      <div class="col-hdr">
+        <span>شات المطوّر AI (متصل بـ Gemini)</span>
+        <label class="chk"><input id="useWebChk" type="checkbox" checked /> بحث إنترنت حي</label>
+      </div>
+      <div id="chatLog" class="scroll">
+        <div class="msg">أهلاً! اطلب أي تعديل برمجي، تصميم جديد، ميزة في index.html، أو ابحث في أي رابط على الإنترنت — وسيتم تجهيز الكود فوراً للتطبيق على سيرفر المستخدمين (8000).</div>
+      </div>
+      <div class="composer">
+        <div class="row">
+          <button type="button" class="btn quick" data-p="حسّن تصميم index.html وأضف شريط روابط سريعة (صور، يوتيوب، خرائط، ترجمة) مع الحفاظ على الربط مع /api/search و /api/image-studio">تحسين الواجهة</button>
+          <button type="button" class="btn quick" data-p="أضف قسم أسعار وموضوعات رائجة متجددة مع وضع ليلي/نهاري سريع داخل index.html">إضافة قسم جديد</button>
+          <button type="button" class="btn quick" data-p="راجع كود index.html وأصلح أي أخطاء توافق على الموبايل أو إمكانية الوصول">فحص وإصلاح</button>
+        </div>
+        <textarea id="devInput" rows="3" placeholder="اكتب تعليمات التطوير أو الصق رابط صفحة لتحليلها..."></textarea>
+        <div class="row" style="justify-content:space-between;">
+          <span id="chatStatus" class="muted"></span>
+          <button id="sendBtn" type="button" class="btn btn-primary" style="padding:7px 14px;">تنفيذ الأمر</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Middle: Code Viewer / Live Preview -->
+    <section class="col">
+      <div class="col-hdr">
+        <span>ملف المستخدمين (user/index.html)</span>
+        <div class="row">
+          <button id="modeCodeBtn" type="button" class="btn btn-primary">الكود</button>
+          <button id="modePrevBtn" type="button" class="btn">معاينة</button>
+          <button id="applyBtn" type="button" class="btn btn-primary">تطبيق ونشر (8000)</button>
+        </div>
+      </div>
+      <textarea id="codeEditor" class="code-area" spellcheck="false"></textarea>
+      <iframe id="previewFrame" class="hidden" sandbox="allow-scripts allow-same-origin" title="معاينة سيرفر المستخدمين"></iframe>
+    </section>
+
+    <!-- Right: Memory, Versions, Sync -->
+    <section class="col">
+      <div class="col-hdr"><span>الذاكرة والإصدارات والربط</span></div>
+      <div class="scroll">
+        <div class="item" style="flex-direction:column; align-items:stretch; gap:4px;">
+          <div style="font-weight:700;">حالة المحرك والربط</div>
+          <div id="syncInfo" class="muted">—</div>
+        </div>
+
+        <div style="font-size:12px; font-weight:700; margin:12px 0 6px;">سجل الإصدارات (Rollback)</div>
+        <div id="versionsBox"></div>
+
+        <div style="font-size:12px; font-weight:700; margin:14px 0 6px; display:flex; justify-content:space-between; align-items:center;">
+          <span>ذاكرة التعلّم الدائمة</span>
+          <button id="clearMemBtn" type="button" class="btn" style="padding:2px 7px;">مسح</button>
+        </div>
+        <div id="memBox"></div>
+        <div class="row" style="margin-top:8px;">
+          <input id="memInput" type="text" placeholder="أضف قاعدة دائمة للمطوّر..." />
+          <button id="addMemBtn" type="button" class="btn" style="width:100%;">حفظ في الذاكرة</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const el = (id) => document.getElementById(id);
+      let token = sessionStorage.getItem('addcat_dev_token') || '';
+      let state = { versions: [], memory: [], localVersion: {}, hasKey: false };
+
+      const api = async (path, opts = {}) => {
+        const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
+        if (token) headers['X-Dev-Token'] = token;
+        const r = await fetch(path, Object.assign({}, opts, { headers }));
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) {
+          if (r.status === 401) { token = ''; sessionStorage.removeItem('addcat_dev_token'); showLogin(); }
+          throw new Error(data.error || 'خطأ في الطلب');
+        }
+        return data;
+      };
+
+      const showLogin = () => {
+        el('loginView').classList.remove('hidden');
+        el('ideView').classList.add('hidden');
+        el('topActions').classList.add('hidden');
+      };
+
+      const renderSide = () => {
+        const vName = state.localVersion?.version || '2.0.0';
+        el('syncInfo').textContent = `الإصدار: ${vName} | مفتاح Gemini: ${state.hasKey ? 'متصل' : 'غير مضبوط في .env'}`;
+
+        el('versionsBox').replaceChildren();
+        (state.versions || []).forEach((v) => {
+          const row = document.createElement('div');
+          row.className = 'item';
+          const info = document.createElement('span');
+          info.textContent = `${v.id} (${Math.round(v.size / 1024)} KB)`;
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'btn'; btn.textContent = 'استعادة';
+          btn.onclick = async () => {
+            const res = await api('/api/dev/rollback', { method: 'POST', body: JSON.stringify({ version: v.id }) });
+            el('codeEditor').value = res.html;
+            el('chatStatus').textContent = `تمت استعادة ${res.version}.`;
+          };
+          row.append(info, btn);
+          el('versionsBox').appendChild(row);
+        });
+
+        el('memBox').replaceChildren();
+        (state.memory || []).slice().reverse().slice(0, 20).forEach((m) => {
+          const row = document.createElement('div');
+          row.className = 'item';
+          const txt = document.createElement('span');
+          txt.textContent = m.text;
+          txt.style.flex = '1';
+          const del = document.createElement('button');
+          del.type = 'button'; del.className = 'btn'; del.textContent = '×';
+          del.onclick = async () => {
+            const res = await api('/api/dev/memory', { method: 'POST', body: JSON.stringify({ action: 'delete', id: m.id }) });
+            state.memory = res.memory; renderSide();
+          };
+          row.append(txt, del);
+          el('memBox').appendChild(row);
+        });
+      };
+
+      const loadState = async () => {
+        const data = await api('/api/dev/state');
+        state = data;
+        el('codeEditor').value = data.html || '';
+        el('loginView').classList.add('hidden');
+        el('ideView').classList.remove('hidden');
+        el('topActions').classList.remove('hidden');
+        renderSide();
+      };
+
+      el('loginForm').onsubmit = async (e) => {
+        e.preventDefault();
+        el('loginErr').textContent = '';
+        try {
+          const res = await api('/api/dev/login', { method: 'POST', body: JSON.stringify({ password: el('pwInput').value }) });
+          token = res.token;
+          sessionStorage.setItem('addcat_dev_token', token);
+          await loadState();
+        } catch (err) {
+          el('loginErr').textContent = err.message;
+        }
+      };
+
+      el('logoutBtn').onclick = () => { token = ''; sessionStorage.removeItem('addcat_dev_token'); showLogin(); };
+
+      el('modeCodeBtn').onclick = () => {
+        el('codeEditor').classList.remove('hidden');
+        el('previewFrame').classList.add('hidden');
+        el('modeCodeBtn').classList.add('btn-primary');
+        el('modePrevBtn').classList.remove('btn-primary');
+      };
+      el('modePrevBtn').onclick = () => {
+        el('codeEditor').classList.add('hidden');
+        el('previewFrame').classList.remove('hidden');
+        el('previewFrame').srcdoc = el('codeEditor').value;
+        el('modePrevBtn').classList.add('btn-primary');
+        el('modeCodeBtn').classList.remove('btn-primary');
+      };
+
+      el('applyBtn').onclick = async () => {
+        try {
+          const res = await api('/api/dev/apply', {
+            method: 'POST',
+            body: JSON.stringify({ html: el('codeEditor').value, note: 'تحديث ونشر مباشر من لوحة المطوّر' })
+          });
+          state.versions = res.versions; state.memory = res.memory; renderSide();
+          el('chatStatus').textContent = `تم النشر على منفذ 8000 (${res.version}).`;
+        } catch (err) {
+          el('chatStatus').textContent = err.message;
+        }
+      };
+
+      el('checkUpdateBtn').onclick = async () => {
+        el('chatStatus').textContent = 'جارٍ فحص التحديثات...';
+        try {
+          const res = await api('/api/dev/check-update', { method: 'POST', body: '{}' });
+          if (res.ok && res.updateAvailable) {
+            el('chatStatus').textContent = `تحديث متوفر (${res.remote.version}) — شغّل ./update.sh في Termux.`;
+          } else if (res.ok) {
+            el('chatStatus').textContent = `أنت على أحدث إصدار (${res.local.version}).`;
+          } else {
+            el('chatStatus').textContent = 'تعذر الوصول للخادم الرئيسي حالياً.';
+          }
+        } catch (err) {
+          el('chatStatus').textContent = err.message;
+        }
+      };
+
+      const appendMsg = (text, role, sources) => {
+        const div = document.createElement('div');
+        div.className = 'msg' + (role === 'user' ? ' user' : '');
+        div.textContent = text;
+        if (Array.isArray(sources) && sources.length) {
+          const sbox = document.createElement('div');
+          sbox.className = 'sources';
+          sources.forEach((s) => {
+            const a = document.createElement('a');
+            a.className = 'src-link'; a.href = s.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+            a.textContent = (s.source ? s.source + ': ' : '') + (s.title || s.url);
+            sbox.appendChild(a);
+          });
+          div.appendChild(sbox);
+        }
+        el('chatLog').appendChild(div);
+        el('chatLog').scrollTop = el('chatLog').scrollHeight;
+      };
+
+      document.querySelectorAll('.quick').forEach((b) => {
+        b.onclick = () => { el('devInput').value = b.dataset.p; };
+      });
+
+      el('sendBtn').onclick = async () => {
+        const msg = el('devInput').value.trim();
+        if (!msg) return;
+        el('devInput').value = '';
+        appendMsg(msg, 'user');
+        el('sendBtn').disabled = true;
+        el('chatStatus').textContent = el('useWebChk').checked ? 'يبحث في الإنترنت ويفكّر...' : 'جارٍ التنفيذ...';
+        try {
+          const res = await api('/api/dev/chat', {
+            method: 'POST',
+            body: JSON.stringify({
+              message: msg,
+              useWeb: el('useWebChk').checked,
+              currentHtml: el('codeEditor').value
+            })
+          });
+          appendMsg(res.reply, 'assistant', res.sources);
+          if (res.newHtml) {
+            el('codeEditor').value = res.newHtml;
+            el('chatStatus').textContent = 'تم توليد كود محدّث في المحرّر — اضغط «تطبيق ونشر (8000)».';
+          } else {
+            el('chatStatus').textContent = `تم (${res.modelUsed || 'Gemini'}).`;
+          }
+          if (res.memory) { state.memory = res.memory; renderSide(); }
+        } catch (err) {
+          appendMsg('خطأ: ' + err.message, 'assistant');
+          el('chatStatus').textContent = '';
+        } finally {
+          el('sendBtn').disabled = false;
+        }
+      };
+
+      el('addMemBtn').onclick = async () => {
+        const txt = el('memInput').value.trim(); if (!txt) return;
+        const res = await api('/api/dev/memory', { method: 'POST', body: JSON.stringify({ action: 'add', text: txt }) });
+        el('memInput').value = ''; state.memory = res.memory; renderSide();
+      };
+      el('clearMemBtn').onclick = async () => {
+        const res = await api('/api/dev/memory', { method: 'POST', body: JSON.stringify({ action: 'clear' }) });
+        state.memory = res.memory; renderSide();
+      };
+
+      if (token) { loadState().catch(() => showLogin()); }
+    })();
+  </script>
+</body>
+</html>

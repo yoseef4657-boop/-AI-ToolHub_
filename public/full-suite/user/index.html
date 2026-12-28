@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add كات اي اي — البحث واستوديو الصور</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0D0D0F;
+      --surface: #141418;
+      --subtle: #1C1C22;
+      --border: #2A2A32;
+      --text: #F4F4F5;
+      --muted: #9D9DA8;
+      --accent: #FFFFFF;
+      --accent-ink: #0D0D0F;
+      --danger: #F87171;
+      --radius: 12px;
+    }
+    html[data-theme="light"] {
+      --bg: #F6F6F7;
+      --surface: #FFFFFF;
+      --subtle: #EFEFF2;
+      --border: #DDDDE3;
+      --text: #111114;
+      --muted: #5F5F6A;
+      --accent: #111114;
+      --accent-ink: #FFFFFF;
+      --danger: #DC2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      height: 60px;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14px; }
+    .brand svg { width: 26px; height: 26px; }
+    .nav {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      padding: 3px;
+      border-radius: 9px;
+      gap: 2px;
+    }
+    .nav-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .nav-btn.active { background: var(--accent); color: var(--accent-ink); }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .btn:hover:not(:disabled) { background: var(--subtle); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    main { flex: 1; max-width: 1120px; width: 100%; margin: 0 auto; padding: 24px 18px; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .hero { max-width: 720px; margin: 36px auto 24px; text-align: center; }
+    .hero h1 { font-size: 28px; margin: 0 0 8px; font-weight: 700; }
+    .hero p { font-size: 14px; color: var(--muted); margin: 0 0 22px; }
+    .search-bar { display: flex; gap: 8px; }
+    input[type="text"], textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      outline: none;
+    }
+    input[type="text"]:focus, textarea:focus { border-color: var(--accent); }
+    textarea { min-height: 88px; resize: vertical; line-height: 1.6; }
+    .results { max-width: 760px; margin: 18px auto 0; display: grid; gap: 10px; }
+    .res-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+    .res-card:hover { border-color: var(--muted); }
+    .res-src { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .res-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .res-snip { font-size: 12px; color: var(--muted); line-height: 1.6; }
+    .studio-grid { display: grid; grid-template-columns: 1.2fr 0.85fr; gap: 18px; align-items: start; }
+    @media (max-width: 860px) { .studio-grid { grid-template-columns: 1fr; } .search-bar { flex-direction: column; } }
+    .stage {
+      min-height: 360px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow: hidden;
+    }
+    .stage img, .stage canvas { max-width: 100%; max-height: 480px; border-radius: 8px; display: block; object-fit: contain; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+    .field { margin-bottom: 13px; }
+    label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .range-hdr { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .status { font-size: 12px; color: var(--muted); margin-top: 8px; min-height: 18px; }
+    .status.err { color: var(--danger); }
+    .hidden { display: none !important; }
+    footer { border-top: 1px solid var(--border); padding: 12px; text-align: center; font-size: 11px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <circle cx="16" cy="16" r="12" stroke="currentColor" stroke-width="2" />
+        <circle cx="16" cy="16" r="4" fill="currentColor" />
+      </svg>
+      <span>Add كات اي اي</span>
+    </div>
+    <div class="nav">
+      <button id="navSearch" type="button" class="nav-btn active">بحث الويب</button>
+      <button id="navStudio" type="button" class="nav-btn">استوديو الصور</button>
+    </div>
+    <button id="themeBtn" type="button" class="btn">فاتح</button>
+  </header>
+
+  <main>
+    <!-- Search View -->
+    <section id="searchView">
+      <div class="hero">
+        <h1>ابحث في الويب بسرعة ووضوح</h1>
+        <p>نتائج فورية من ويكيبيديا والويب العام باللغة العربية والإنجليزية.</p>
+        <form id="searchForm" class="search-bar">
+          <input id="searchInput" type="text" placeholder="اكتب ما تبحث عنه..." />
+          <button id="searchBtn" type="submit" class="btn btn-primary" style="min-width:110px;">بحث</button>
+        </form>
+        <div id="searchStatus" class="status"></div>
+      </div>
+      <div id="searchResults" class="results"></div>
+    </section>
+
+    <!-- Studio View -->
+    <section id="studioView" class="hidden">
+      <div class="studio-grid">
+        <div class="panel">
+          <input id="fileInput" type="file" accept="image/*" class="hidden" />
+          <div class="stage">
+            <div id="emptyStage" style="color:var(--muted); font-size:13px; text-align:center; line-height:1.8;">
+              اكتب وصفاً لإنشاء تصميم جديد بمحرك Gemini<br />أو ارفع صورة لتعديلها أو تحريرها يدوياً.
+            </div>
+            <img id="previewImg" class="hidden" alt="معاينة الصورة" />
+            <canvas id="manualCanvas" class="hidden"></canvas>
+          </div>
+          <div class="row" style="justify-content:space-between; margin-top:12px;">
+            <div class="row">
+              <button id="uploadBtn" type="button" class="btn">رفع صورة</button>
+              <button id="manualToggleBtn" type="button" class="btn" disabled>محرّر يدوي</button>
+              <button id="clearBtn" type="button" class="btn hidden">مسح</button>
+            </div>
+            <div class="row">
+              <button id="dlPng" type="button" class="btn btn-primary" disabled>PNG</button>
+              <button id="dlJpg" type="button" class="btn" disabled>JPG</button>
+              <button id="dlSvg" type="button" class="btn hidden">SVG</button>
+            </div>
+          </div>
+          <div id="studioMeta" style="margin-top:8px; font-size:12px; color:var(--muted);"></div>
+          <div id="studioStatus" class="status"></div>
+        </div>
+
+        <div class="panel">
+          <div id="aiBox">
+            <div class="field">
+              <label for="imgPrompt">الوصف أو التعديل المطلوب</label>
+              <textarea id="imgPrompt" placeholder="مثال: محارب ساموراي تحت شجرة ساكورا وقت الغروب..."></textarea>
+            </div>
+            <div class="field">
+              <label>الأسلوب الفني</label>
+              <div id="styleChips" class="chips"></div>
+            </div>
+            <div class="field">
+              <label>المقاس</label>
+              <div id="aspectChips" class="chips"></div>
+            </div>
+            <button id="genBtn" type="button" class="btn btn-primary" style="width:100%; padding:11px;">
+              إنشاء / تعديل بمحرك Gemini
+            </button>
+          </div>
+
+          <div id="manualBox" class="hidden">
+            <div class="field">
+              <div class="range-hdr"><span>السطوع</span><span id="vBr">100%</span></div>
+              <input id="rBr" type="range" min="40" max="180" value="100" />
+            </div>
+            <div class="field">
+              <div class="range-hdr"><span>التباين</span><span id="vCo">100%</span></div>
+              <input id="rCo" type="range" min="40" max="180" value="100" />
+            </div>
+            <div class="field">
+              <div class="range-hdr"><span>التشبّع</span><span id="vSa">100%</span></div>
+              <input id="rSa" type="range" min="0" max="200" value="100" />
+            </div>
+            <div class="field">
+              <div class="row">
+                <button id="rotBtn" type="button" class="btn">تدوير 90°</button>
+                <button id="flipBtn" type="button" class="btn">قلب أفقي</button>
+                <button id="resetBtn" type="button" class="btn">إعادة ضبط</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="txtOverlay">نص أسفل الصورة</label>
+              <input id="txtOverlay" type="text" placeholder="اكتب نصاً..." />
+            </div>
+            <button id="applyManualBtn" type="button" class="btn btn-primary" style="width:100%; padding:10px;">
+              اعتماد التعديل اليدوي
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Add كات اي اي — Team 16 Eye</footer>
+
+  <script>
+    (function () {
+      const el = (id) => document.getElementById(id);
+      const STYLES = [
+        ['auto', 'تلقائي'], ['realistic', 'واقعي'], ['anime', 'أنمي'], ['sakura', 'ساكورا'],
+        ['studio3d', '3D'], ['cyberpunk', 'نيون'], ['logo', 'شعار'], ['poster', 'بوستر'], ['sketch', 'رسم']
+      ];
+      const ASPECTS = ['1:1', '16:9', '9:16', '4:3', '3:4'];
+      const st = {
+        view: 'search', manual: false, style: 'auto', aspect: '1:1',
+        src: null, out: null, title: '', cap: '', busy: false,
+        br: 100, co: 100, sa: 100, rot: 0, flip: false, txt: ''
+      };
+
+      const renderView = () => {
+        el('navSearch').classList.toggle('active', st.view === 'search');
+        el('navStudio').classList.toggle('active', st.view === 'studio');
+        el('searchView').classList.toggle('hidden', st.view !== 'search');
+        el('studioView').classList.toggle('hidden', st.view !== 'studio');
+      };
+      el('navSearch').onclick = () => { st.view = 'search'; renderView(); };
+      el('navStudio').onclick = () => { st.view = 'studio'; renderView(); };
+      el('themeBtn').onclick = () => {
+        const isL = document.documentElement.getAttribute('data-theme') === 'light';
+        document.documentElement.setAttribute('data-theme', isL ? 'dark' : 'light');
+        el('themeBtn').textContent = isL ? 'فاتح' : 'داكن';
+      };
+
+      el('searchForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const q = el('searchInput').value.trim();
+        if (!q) return;
+        el('searchStatus').textContent = 'جارٍ البحث...';
+        el('searchResults').replaceChildren();
+        try {
+          const r = await fetch('/api/search?q=' + encodeURIComponent(q));
+          const data = await r.json();
+          const list = data.results || [];
+          el('searchStatus').textContent = list.length ? `تم العثور على ${list.length} نتيجة.` : 'لم يتم العثور على نتائج.';
+          list.forEach((item) => {
+            const a = document.createElement('a');
+            a.className = 'res-card';
+            a.href = item.url;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            const s = document.createElement('div'); s.className = 'res-src'; s.textContent = item.source || 'Web';
+            const t = document.createElement('div'); t.className = 'res-title'; t.textContent = item.title;
+            const d = document.createElement('div'); d.className = 'res-snip'; d.textContent = item.snippet || '';
+            a.append(s, t, d);
+            el('searchResults').appendChild(a);
+          });
+        } catch (err) {
+          el('searchStatus').textContent = 'تعذّر البحث حالياً.';
+        }
+      };
+
+      const renderChips = () => {
+        el('styleChips').replaceChildren();
+        STYLES.forEach(([id, label]) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'chip' + (st.style === id ? ' active' : '');
+          b.textContent = label;
+          b.onclick = () => { st.style = id; renderChips(); };
+          el('styleChips').appendChild(b);
+        });
+        el('aspectChips').replaceChildren();
+        ASPECTS.forEach((a) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'chip' + (st.aspect === a ? ' active' : '');
+          b.textContent = a;
+          b.onclick = () => { st.aspect = a; renderChips(); };
+          el('aspectChips').appendChild(b);
+        });
+      };
+
+      const activeImg = () => st.out || st.src;
+
+      const drawCanvas = () => {
+        const url = activeImg();
+        if (!url) return;
+        const c = el('manualCanvas');
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          const swap = st.rot % 180 !== 0;
+          const nw = img.naturalWidth || 800, nh = img.naturalHeight || 800;
+          c.width = swap ? nh : nw; c.height = swap ? nw : nh;
+          const ctx = c.getContext('2d');
+          ctx.clearRect(0, 0, c.width, c.height);
+          ctx.save();
+          ctx.filter = `brightness(${st.br}%) contrast(${st.co}%) saturate(${st.sa}%)`;
+          ctx.translate(c.width / 2, c.height / 2);
+          ctx.rotate((st.rot * Math.PI) / 180);
+          ctx.scale(st.flip ? -1 : 1, 1);
+          ctx.drawImage(img, -nw / 2, -nh / 2);
+          ctx.restore();
+          if (st.txt.trim()) {
+            const fs = Math.max(20, Math.round(Math.min(c.width, c.height) * 0.055));
+            ctx.font = `700 ${fs}px "IBM Plex Sans Arabic", sans-serif`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+            ctx.lineWidth = Math.max(3, Math.round(fs * 0.14));
+            ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.fillStyle = '#FFFFFF';
+            ctx.strokeText(st.txt.trim(), c.width / 2, c.height - fs * 0.5);
+            ctx.fillText(st.txt.trim(), c.width / 2, c.height - fs * 0.5);
+          }
+        };
+        img.src = url;
+      };
+
+      const syncStudio = () => {
+        const url = activeImg();
+        const has = Boolean(url);
+        el('emptyStage').classList.toggle('hidden', has);
+        el('manualToggleBtn').disabled = !has;
+        el('dlPng').disabled = !has;
+        el('dlJpg').disabled = !has;
+        el('clearBtn').classList.toggle('hidden', !has);
+        el('dlSvg').classList.toggle('hidden', !(url && url.startsWith('data:image/svg+xml')));
+        el('manualToggleBtn').textContent = st.manual ? 'عودة لـ AI' : 'محرّر يدوي';
+        el('aiBox').classList.toggle('hidden', st.manual);
+        el('manualBox').classList.toggle('hidden', !st.manual);
+        el('genBtn').disabled = st.busy;
+        el('genBtn').textContent = st.busy ? 'جارٍ التنفيذ...' : (st.src ? 'تعديل الصورة بمحرك Gemini' : 'إنشاء الصورة بمحرك Gemini');
+        el('studioMeta').textContent = st.title ? `${st.title}${st.cap ? ' — ' + st.cap : ''}` : '';
+        if (st.manual && has) {
+          el('previewImg').classList.add('hidden');
+          el('manualCanvas').classList.remove('hidden');
+          drawCanvas();
+        } else if (has) {
+          el('manualCanvas').classList.add('hidden');
+          el('previewImg').classList.remove('hidden');
+          el('previewImg').src = url;
+        } else {
+          el('previewImg').classList.add('hidden');
+          el('manualCanvas').classList.add('hidden');
+        }
+        renderChips();
+      };
+
+      el('uploadBtn').onclick = () => el('fileInput').click();
+      el('fileInput').onchange = (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => { st.src = String(r.result || ''); st.out = null; st.title = ''; st.cap = ''; syncStudio(); };
+        r.readAsDataURL(f); e.target.value = '';
+      };
+      el('manualToggleBtn').onclick = () => { st.manual = !st.manual; syncStudio(); };
+      el('clearBtn').onclick = () => { st.src = null; st.out = null; st.manual = false; st.title = ''; st.cap = ''; syncStudio(); };
+
+      el('genBtn').onclick = async () => {
+        const prompt = el('imgPrompt').value.trim();
+        if (!prompt) { el('studioStatus').textContent = 'اكتب الوصف أولاً.'; return; }
+        st.busy = true; el('studioStatus').className = 'status'; el('studioStatus').textContent = 'جارٍ التوليد عبر Gemini...'; syncStudio();
+        try {
+          const payload = { prompt, style: st.style, aspectRatio: st.aspect };
+          if (st.src) {
+            const m = st.src.match(/^data:([^;]+);base64,(.+)$/);
+            if (m) payload.sourceImage = { mimeType: m[1], data: m[2] };
+          }
+          const resp = await fetch('/api/image-studio', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+          });
+          const data = await resp.json();
+          if (!resp.ok || !data.dataUrl) throw new Error(data.error || 'تعذّر تنفيذ الطلب.');
+          st.out = data.dataUrl; st.title = data.title || ''; st.cap = data.caption || '';
+          el('studioStatus').textContent = `تم التنفيذ (${data.modelUsed || 'Gemini'}).`;
+        } catch (err) {
+          el('studioStatus').className = 'status err';
+          el('studioStatus').textContent = err.message;
+        } finally {
+          st.busy = false; syncStudio();
+        }
+      };
+
+      const exportImg = async (fmt) => {
+        const url = activeImg(); if (!url) return;
+        const name = (st.title || 'addcat-image').replace(/[^\p{L}\p{N}_-]+/gu, '_').slice(0, 40) || 'addcat-image';
+        if (fmt === 'svg' && url.startsWith('data:image/svg+xml')) {
+          const a = document.createElement('a'); a.href = url; a.download = name + '.svg'; a.click(); return;
+        }
+        const img = new Image(); img.crossOrigin = 'anonymous';
+        await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+        const c = st.manual ? el('manualCanvas') : document.createElement('canvas');
+        if (!st.manual) {
+          c.width = img.naturalWidth || 1024; c.height = img.naturalHeight || 1024;
+          const ctx = c.getContext('2d');
+          if (fmt === 'jpg') { ctx.fillStyle = '#FFF'; ctx.fillRect(0, 0, c.width, c.height); }
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+        }
+        const a = document.createElement('a');
+        a.href = c.toDataURL(fmt === 'jpg' ? 'image/jpeg' : 'image/png', 0.94);
+        a.download = name + '.' + fmt; a.click();
+      };
+      el('dlPng').onclick = () => exportImg('png');
+      el('dlJpg').onclick = () => exportImg('jpg');
+      el('dlSvg').onclick = () => exportImg('svg');
+
+      el('rBr').oninput = (e) => { st.br = +e.target.value; el('vBr').textContent = st.br + '%'; drawCanvas(); };
+      el('rCo').oninput = (e) => { st.co = +e.target.value; el('vCo').textContent = st.co + '%'; drawCanvas(); };
+      el('rSa').oninput = (e) => { st.sa = +e.target.value; el('vSa').textContent = st.sa + '%'; drawCanvas(); };
+      el('rotBtn').onclick = () => { st.rot = (st.rot + 90) % 360; drawCanvas(); };
+      el('flipBtn').onclick = () => { st.flip = !st.flip; drawCanvas(); };
+      el('resetBtn').onclick = () => {
+        st.br = 100; st.co = 100; st.sa = 100; st.rot = 0; st.flip = false; st.txt = '';
+        el('rBr').value = 100; el('vBr').textContent = '100%';
+        el('rCo').value = 100; el('vCo').textContent = '100%';
+        el('rSa').value = 100; el('vSa').textContent = '100%';
+        el('txtOverlay').value = ''; drawCanvas();
+      };
+      el('txtOverlay').oninput = (e) => { st.txt = e.target.value; drawCanvas(); };
+      el('applyManualBtn').onclick = () => {
+        const out = el('manualCanvas').toDataURL('image/png');
+        st.src = out; st.out = out; st.manual = false; syncStudio();
+      };
+
+      renderView();
+      syncStudio();
+    })();
+  </script>
+</body>
+</html>

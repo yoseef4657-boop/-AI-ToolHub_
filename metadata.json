@@ -1,0 +1,6 @@
+{
+  "name": "مدار — منصة 250 أداة ذكاء اصطناعي",
+  "description": "منصة عربية متكاملة تضم 250 أداة ذكاء اصطناعي لتحليل وترتيب البيانات، تصوير وتصنيف الملفات، تنظيم ملفات الجهاز بأمان دون حذف، وبناء المواقع والمتصفحات والتطبيقات.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

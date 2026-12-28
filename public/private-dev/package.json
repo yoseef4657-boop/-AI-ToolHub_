@@ -1,0 +1,10 @@
+{
+  "name": "addcat-private-dev",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Add Cat AI — User Server (port 8000) & Private Developer Server (port 8001)",
+  "scripts": {
+    "start:user": "bash ./start-user.sh",
+    "start:dev": "bash ./start-dev.sh"
+  }
+}

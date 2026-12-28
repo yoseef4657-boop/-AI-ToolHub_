@@ -1,0 +1,156 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Entity validation blueprints
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'provider', 'favorites', 'darkMode', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'provider', 'favorites', 'darkMode', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() <= 120
+        && (!('email' in data) || (data.email is string && data.email.size() <= 200))
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+        && data.provider is string && data.provider in ['google', 'github', 'other']
+        && data.favorites is list && data.favorites.size() <= 250
+        && (data.favorites.size() == 0 || data.favorites[0] is string)
+        && data.darkMode is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidToolRun(data, userId, runId) {
+      return data.keys().hasAll(['id', 'ownerId', 'toolId', 'toolName', 'categoryTitle', 'inputPreview', 'output', 'createdAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'toolId', 'toolName', 'categoryTitle', 'inputPreview', 'output', 'createdAt'])
+        && data.id is string && data.id == runId && isValidId(data.id)
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.toolId is string && data.toolId.size() <= 100
+        && data.toolName is string && data.toolName.size() <= 200
+        && data.categoryTitle is string && data.categoryTitle.size() <= 100
+        && data.inputPreview is string && data.inputPreview.size() <= 500
+        && data.output is string && data.output.size() <= 60000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidManifest(data, userId, manifestId) {
+      return data.keys().hasAll(['id', 'ownerId', 'rootFolderName', 'mode', 'totalFiles', 'createdAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'rootFolderName', 'mode', 'totalFiles', 'createdAt'])
+        && data.id is string && data.id == manifestId && isValidId(data.id)
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.rootFolderName is string && data.rootFolderName.size() <= 200
+        && data.mode is string && data.mode in ['fs_copy', 'zip_export', 'script_export']
+        && data.totalFiles is number && data.totalFiles >= 0 && data.totalFiles <= 50000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidWebProject(data, userId, projectId) {
+      return data.keys().hasAll(['id', 'ownerId', 'mode', 'title', 'summary', 'prompt', 'html', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'mode', 'title', 'summary', 'prompt', 'html', 'createdAt', 'updatedAt'])
+        && data.id is string && data.id == projectId && isValidId(data.id)
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.mode is string && data.mode in ['browser', 'website', 'app']
+        && data.title is string && data.title.size() <= 200
+        && data.summary is string && data.summary.size() <= 1000
+        && data.prompt is string && data.prompt.size() <= 8000
+        && data.html is string && data.html.size() <= 200000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Strict owner-only user profile (PII isolated to owner; no list)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['favorites', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['darkMode', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'email', 'provider', 'updatedAt'])
+        );
+      allow delete: if false;
+
+      // Saved AI tool execution history
+      match /toolRuns/{runId} {
+        allow get: if isValidId(userId) && isValidId(runId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(runId)
+          && isOwner(userId)
+          && isValidToolRun(incoming(), userId, runId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(runId) && isOwner(userId);
+      }
+
+      // Safe file organizer restore manifest summaries
+      match /manifests/{manifestId} {
+        allow get: if isValidId(userId) && isValidId(manifestId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(manifestId)
+          && isOwner(userId)
+          && isValidManifest(incoming(), userId, manifestId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(manifestId) && isOwner(userId);
+      }
+
+      // Saved browser / website / app builder projects
+      match /projects/{projectId} {
+        allow get: if isValidId(userId) && isValidId(projectId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(projectId)
+          && isOwner(userId)
+          && isValidWebProject(incoming(), userId, projectId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(projectId)
+          && isOwner(userId)
+          && isValidWebProject(incoming(), userId, projectId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'summary', 'prompt', 'html', 'mode', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(projectId) && isOwner(userId);
+      }
+    }
+  }
+}

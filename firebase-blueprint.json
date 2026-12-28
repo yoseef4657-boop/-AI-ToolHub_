@@ -1,0 +1,187 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user profile, theme preference, and favorite AI tool IDs.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "provider": {
+          "type": "string",
+          "enum": ["google", "github", "other"]
+        },
+        "favorites": {
+          "type": "array",
+          "description": "Bounded list of favorited tool IDs (max 250)."
+        },
+        "darkMode": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "provider", "favorites", "darkMode", "createdAt", "updatedAt"]
+    },
+    "ToolRunRecord": {
+      "title": "ToolRunRecord",
+      "description": "Saved execution result from any of the 250 AI tools.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "toolId": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "toolName": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "categoryTitle": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "inputPreview": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "output": {
+          "type": "string",
+          "maxLength": 60000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerId", "toolId", "toolName", "categoryTitle", "inputPreview", "output", "createdAt"]
+    },
+    "RestoreManifest": {
+      "title": "RestoreManifest",
+      "description": "Metadata record of a non-destructive file organization operation.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "rootFolderName": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["fs_copy", "zip_export", "script_export"]
+        },
+        "totalFiles": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerId", "rootFolderName", "mode", "totalFiles", "createdAt"]
+    },
+    "SavedWebProject": {
+      "title": "SavedWebProject",
+      "description": "Saved HTML/CSS/JS browser, website, or interactive app built in Madar Builder.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["browser", "website", "app"]
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "prompt": {
+          "type": "string",
+          "maxLength": 8000
+        },
+        "html": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerId", "mode", "title", "summary", "prompt", "html", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only user profile document containing preferences, PII, and favorite tool IDs."
+    },
+    "/users/{userId}/toolRuns/{runId}": {
+      "schema": { "$ref": "#/entities/ToolRunRecord" },
+      "description": "Owner-only history of executed AI tool runs."
+    },
+    "/users/{userId}/manifests/{manifestId}": {
+      "schema": { "$ref": "#/entities/RestoreManifest" },
+      "description": "Owner-only metadata records of safe file-organization plans."
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/SavedWebProject" },
+      "description": "Owner-only saved browser/website/app builder snapshots."
+    }
+  }
+}
