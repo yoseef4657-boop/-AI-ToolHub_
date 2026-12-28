@@ -82,7 +82,7 @@ const isDevPreviewHost =
   (window.location.hostname === 'localhost' ||
     window.location.hostname === '127.0.0.1' ||
     window.location.hostname.startsWith('ais-dev-'));
-const SHOW_PUBLISHED_MAINTENANCE = Boolean(import.meta.env.PROD) && !isDevPreviewHost;
+const SHOW_PUBLISHED_MAINTENANCE = false;
 
 function isDirectRoomShareLink(): boolean {
   if (typeof window === 'undefined') return false;
