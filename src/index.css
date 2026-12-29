@@ -337,3 +337,40 @@
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(130, 140, 142, 0.48);
 }
+
+
+/* Addcat seasonal snow overlay */
+.snow-layer {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 40;
+}
+
+.snowflake {
+  position: absolute;
+  top: -12px;
+  display: block;
+  border-radius: 9999px;
+  background: rgba(115, 160, 215, 0.95);
+  box-shadow: 0 0 7px rgba(80, 140, 220, 0.65);
+  animation-name: addcat-snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+@keyframes addcat-snow-fall {
+  0% { transform: translate3d(0, -12px, 0); }
+  100% { transform: translate3d(var(--snow-drift), 110vh, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowflake { animation-duration: 18s; }
+}
+
+.dark .snowflake {
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 7px rgba(255, 255, 255, 0.65);
+}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Moon, Sun, X, LogOut } from 'lucide-react';
+import { Moon, Sun, X, LogOut, Snowflake } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import type { AppView } from '../types';
 import { MadarLogo } from './MadarLogo';
@@ -22,6 +22,8 @@ interface SidebarProps {
   historyCount: number;
   darkMode: boolean;
   onToggleDarkMode: () => void;
+  snowEnabled: boolean;
+  onToggleSnow: () => void;
   mobileOpen: boolean;
   onCloseMobile: () => void;
   user: User;
@@ -51,6 +53,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   historyCount,
   darkMode,
   onToggleDarkMode,
+  snowEnabled,
+  onToggleSnow,
   mobileOpen,
   onCloseMobile,
   user,
@@ -141,6 +145,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <span>المفضلة</span>
           <span className="font-mono tabular-nums">{favoritesCount}</span>
         </div>
+
+        <button
+          type="button"
+          onClick={onToggleSnow}
+          aria-pressed={snowEnabled}
+          className="w-full min-h-[36px] flex items-center justify-between px-2.5 py-2 rounded-[var(--radius-sm)] text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+        >
+          <span>{snowEnabled ? 'إيقاف تساقط الثلج' : 'تفعيل تساقط الثلج'}</span>
+          <Snowflake className={`w-3.5 h-3.5 ${snowEnabled ? 'text-sky-400' : ''}`} />
+        </button>
 
         <button
           type="button"

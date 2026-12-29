@@ -30,6 +30,7 @@ import { MadarLogo } from './components/MadarLogo';
 import { Sidebar } from './components/Sidebar';
 import { OverviewView } from './components/OverviewView';
 import { MaintenanceScreen } from './components/MaintenanceScreen';
+import { SnowEffect } from './components/SnowEffect';
 
 // Lazy-load secondary & heavy workspaces (Three.js, builder, studio, catalog) for fast initial load
 const ChatView = lazy(() =>
@@ -69,6 +70,7 @@ const ViewFallback = () => (
 );
 
 const DARK_KEY = 'madar_dark_mode_v2';
+const SNOW_KEY = 'addcat_snow_enabled_v1';
 
 // Lock only the published production site; keep localhost & ais-dev preview fully open for development.
 const isDevPreviewHost =
@@ -87,6 +89,13 @@ function AppContent() {
   const [catalogCategory, setCatalogCategory] = useState<CategoryId | 'all' | 'favorites'>('all');
   const [activeTool, setActiveTool] = useState<ToolDef | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [snowEnabled, setSnowEnabled] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(SNOW_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
 
   const [favorites, setFavorites] = useState<string[]>(['data-analysis-1', 'files-vision-51']);
   const [history, setHistory] = useState<ToolRunHistoryItem[]>([]);
@@ -120,6 +129,14 @@ function AppContent() {
     document.documentElement.classList.toggle('dark', darkMode);
     localStorage.setItem(DARK_KEY, JSON.stringify(darkMode));
   }, [darkMode]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(SNOW_KEY, String(snowEnabled));
+    } catch {
+      // Ignore storage access errors
+    }
+  }, [snowEnabled]);
 
   // Persist conversation per signed-in user only after initial load completes
   useEffect(() => {
@@ -301,10 +318,13 @@ function AppContent() {
     builder: 'بناء ويب وتطبيقات',
     model3d: 'صانع النماذج 3D',
     history: 'السجل والمحفوظات',
+    room: 'غرفة الذكاء الاصطناعي',
+    voice: 'التحكم الصوتي',
   };
 
   return (
     <div className="min-h-screen flex app-canvas relative">
+      <SnowEffect enabled={snowEnabled} />
       <Sidebar
         activeView={activeView}
         onSelectView={(v) => {
@@ -316,6 +336,8 @@ function AppContent() {
         historyCount={history.length + manifests.length}
         darkMode={darkMode}
         onToggleDarkMode={handleToggleDarkMode}
+        snowEnabled={snowEnabled}
+        onToggleSnow={() => setSnowEnabled((enabled) => !enabled)}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
         user={user}
