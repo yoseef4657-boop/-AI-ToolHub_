@@ -65,6 +65,10 @@ function formatApiError(err: unknown): { status: number; message: string } {
     };
   }
   const msg = err instanceof Error ? err.message : String(err);
+  console.error('[AI-TOOLHUB API ERROR]', {
+    name: err instanceof Error ? err.name : 'UnknownError',
+    message: msg.replace(/(AIza[0-9A-Za-z_-]{20,})/g, '[REDACTED]')
+  });
   if (msg.includes('MISSING_GEMINI_API_KEY')) {
     return {
       status: 503,
@@ -191,7 +195,7 @@ const chatMessageSchema = z.object({
 const chatRequestSchema = z.object({
   messages: z.array(chatMessageSchema).min(1).max(40),
   mode: z.enum(['auto', 'text', 'image', 'search', 'app']).optional().default('auto'),
-  aspectRatio: z.enum(['1:1', '16:9', '9:16']).optional().default('1:1'),
+  aspectRatio: z.enum(['1:1', '16:9', '9:16', '4:3', '3:4']).optional().default('1:1'),
   attachment: z
     .object({
       data: z.string().min(1).max(15_000_000),
@@ -1322,6 +1326,7 @@ const imageStudioSchema = z.object({
 });
 
 
+
 async function generateOrEditImageWithSingleKey(params: {
   ai: GoogleGenAI;
   prompt: string;
@@ -1335,76 +1340,84 @@ async function generateOrEditImageWithSingleKey(params: {
   mimeType: string;
   engine: 'raster' | 'vector';
   modelUsed: string;
-  aspectRatio: '1:1' | '16:9' | '9:16';
+  aspectRatio: '1:1' | '16:9' | '9:16' | '4:3' | '3:4';
   fallbackNote?: string;
 }> {
-  const { ai, prompt, style = 'auto', aspectRatio, sourceImage } = params;
+  const model = 'gemini-3.1-flash-image';
+  const ratio = params.aspectRatio;
 
-  const IMAGE_MODEL = 'gemini-3.1-flash-image';
-  const styleHint = IMAGE_STYLE_PROMPTS[style] || '';
+  const selectedStyle = params.style || 'auto';
+  const styleHint = IMAGE_STYLE_PROMPTS[selectedStyle] || '';
 
-  const normalizedAspect: '1:1' | '16:9' | '9:16' =
-    aspectRatio === '16:9' || aspectRatio === '4:3'
-      ? '16:9'
-      : aspectRatio === '9:16' || aspectRatio === '3:4'
-        ? '9:16'
-        : '1:1';
-
-  const fullPrompt = [
-    prompt,
-    styleHint ? `Visual style: ${styleHint}` : '',
-    `Image aspect ratio: ${normalizedAspect}.`,
-    'Generate a complete, polished, high-quality image. Do not return SVG, HTML, or code.'
-  ].filter(Boolean).join('\n\n');
-
-  const imageInput: any = sourceImage
+  const realismHint = ['auto', 'realistic'].includes(selectedStyle)
     ? [
-        { type: 'text' as const, text: fullPrompt },
-        {
-          type: 'image' as const,
-          data: sourceImage.data,
-          mime_type:
-            sourceImage.mimeType.toLowerCase() === 'image/jpg'
-              ? 'image/jpeg'
-              : sourceImage.mimeType.toLowerCase(),
-        },
-      ]
-    : fullPrompt;
+        'Create a photorealistic image that looks like a real professional photograph.',
+        'Use physically accurate natural lighting, realistic shadows and reflections.',
+        'Preserve natural textures, fine details, realistic materials and believable proportions.',
+        'Use professional photographic composition, natural depth of field and balanced exposure.',
+        'Avoid cartoon styling, artificial plastic textures, excessive smoothing and unrealistic details.',
+        'Make the final image visually coherent and highly detailed.'
+      ].join(' ')
+    : '';
 
-  const response = await ai.interactions.create({
-    model: IMAGE_MODEL,
-    input: imageInput,
-    store: false,
+  const prompt = [
+    params.prompt,
+    styleHint,
+    realismHint,
+    'Requested aspect ratio: ' + ratio
+  ].filter(Boolean).join('\n');
+
+  const input: any = params.sourceImage
+    ? [
+        { type: 'text', text: prompt + '\nEdit the supplied image according to this request.' },
+        {
+          type: 'image',
+          data: params.sourceImage.data,
+          mime_type: params.sourceImage.mimeType.toLowerCase() === 'image/jpg'
+            ? 'image/jpeg'
+            : params.sourceImage.mimeType
+        }
+      ]
+    : prompt;
+
+  const response = await params.ai.interactions.create({
+    model,
+    input,
+    response_format: {
+      type: 'image',
+      mime_type: 'image/png',
+      aspect_ratio: ratio,
+      image_size: '2K'
+    },
+    store: false
   });
 
-  const generatedImage = response.output_image;
-
-  if (!generatedImage?.data) {
-    throw new Error('لم يرجع محرك الصور صورة فعلية. تحقق من توفر النموذج ومفتاح Gemini API.');
+  const generated = response.output_image;
+  if (!generated?.data) {
+    throw new Error('Gemini لم يرجع صورة فعلية. تحقق من حصة نموذج توليد الصور.');
   }
 
-  const mimeType = generatedImage.mime_type || 'image/png';
-
+  const mimeType = generated.mime_type || 'image/png';
   if (!mimeType.startsWith('image/')) {
-    throw new Error('أعاد محرك الصور صيغة غير مدعومة.');
+    throw new Error('صيغة الصورة غير مدعومة.');
   }
-
-  const title = prompt.slice(0, 42).trim() || 'صورة جديدة';
 
   return {
-    title,
-    caption: `تم إنشاء الصورة بأسلوب ${style === 'auto' ? 'تلقائي' : style}.`,
-    dataUrl: `data:${mimeType};base64,${generatedImage.data}`,
+    title: params.prompt.slice(0, 42) || 'صورة جديدة',
+    caption: 'صورة مولّدة بواسطة Gemini.',
+    dataUrl: 'data:' + mimeType + ';base64,' + generated.data,
     mimeType,
     engine: 'raster',
-    modelUsed: IMAGE_MODEL,
-    aspectRatio: normalizedAspect,
+    modelUsed: model,
+    aspectRatio: ratio
   };
 }
 
-function getAspectDimensions(ratio: '1:1' | '16:9' | '9:16'): { width: number; height: number } {
+function getAspectDimensions(ratio: '1:1' | '16:9' | '9:16' | '4:3' | '3:4'): { width: number; height: number } {
   if (ratio === '16:9') return { width: 960, height: 540 };
   if (ratio === '9:16') return { width: 540, height: 960 };
+  if (ratio === '4:3') return { width: 800, height: 600 };
+  if (ratio === '3:4') return { width: 600, height: 800 };
   return { width: 800, height: 800 };
 }
 
