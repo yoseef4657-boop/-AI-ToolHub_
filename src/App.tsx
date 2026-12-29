@@ -50,14 +50,8 @@ const OrganizerView = lazy(() =>
 const BuilderView = lazy(() =>
   import('./components/BuilderView').then((m) => ({ default: m.BuilderView }))
 );
-const VoiceControlView = lazy(() =>
-  import('./components/VoiceControlView').then((m) => ({ default: m.VoiceControlView }))
-);
 const ImageTo3DView = lazy(() =>
   import('./components/ImageTo3DView').then((m) => ({ default: m.ImageTo3DView }))
-);
-const AiRoomView = lazy(() =>
-  import('./components/AiRoomView').then((m) => ({ default: m.AiRoomView }))
 );
 const HistoryView = lazy(() =>
   import('./components/HistoryView').then((m) => ({ default: m.HistoryView }))
@@ -84,17 +78,11 @@ const isDevPreviewHost =
     window.location.hostname.startsWith('ais-dev-'));
 const SHOW_PUBLISHED_MAINTENANCE = false;
 
-function isDirectRoomShareLink(): boolean {
-  if (typeof window === 'undefined') return false;
-  const params = new URLSearchParams(window.location.search);
-  return params.get('view') === 'room' || Boolean(params.get('room'));
-}
-
 function AppContent() {
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [activeView, setActiveView] = useState<AppView>(() =>
-    isDirectRoomShareLink() ? 'room' : 'overview'
+    'overview'
   );
   const [catalogCategory, setCatalogCategory] = useState<CategoryId | 'all' | 'favorites'>('all');
   const [activeTool, setActiveTool] = useState<ToolDef | null>(null);
@@ -206,7 +194,6 @@ function AppContent() {
 
   const handleOpenTool = (tool: ToolDef) => {
     if (tool.id === 'study-productivity-251') {
-      setActiveView('voice');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
@@ -312,9 +299,7 @@ function AppContent() {
     scanner: 'تصوير وتصنيف الملفات',
     organizer: 'منظّم ملفات الجهاز',
     builder: 'بناء ويب وتطبيقات',
-    voice: 'التحكم الصوتي المقيّد',
     model3d: 'صانع النماذج 3D',
-    room: 'غرفة الذكاء المستقل',
     history: 'السجل والمحفوظات',
   };
 
@@ -423,36 +408,8 @@ function AppContent() {
             />
           )}
 
-          {activeView === 'voice' && (
-            <VoiceControlView onSelectView={setActiveView} />
-          )}
 
           {activeView === 'model3d' && <ImageTo3DView />}
-
-          {activeView === 'room' && (
-            <AiRoomView
-              platformBridge={{
-                userName: user.displayName || user.email?.split('@')[0] || 'المستخدم',
-                darkMode,
-                favorites,
-                history,
-                manifestsCount: manifests.length,
-                savedProjects,
-                chatMessages,
-                onSelectView: setActiveView,
-                onOpenToolById: handleOpenToolById,
-                onOpenCategory: handleOpenCategory,
-                onOpenProject: (projectId) => {
-                  const found = savedProjects.find((p) => p.id === projectId);
-                  if (found) handleOpenAppInStudio(found);
-                },
-                onToggleFavorite: handleToggleFavorite,
-                onSetDarkMode: (enabled) => {
-                  if (enabled !== darkMode) handleToggleDarkMode();
-                },
-              }}
-            />
-          )}
 
           {activeView === 'history' && (
             <HistoryView
@@ -470,16 +427,6 @@ function AppContent() {
 }
 
 export default function App() {
-  if (isDirectRoomShareLink()) {
-    // Allow direct shareable 3D AI Room links (?view=room / ?room=...) straight into the isolated chamber!
-    return (
-      <div className="min-h-screen app-canvas">
-        <Suspense fallback={<ViewFallback />}>
-          <AiRoomView />
-        </Suspense>
-      </div>
-    );
-  }
   if (SHOW_PUBLISHED_MAINTENANCE) {
     return <MaintenanceScreen />;
   }

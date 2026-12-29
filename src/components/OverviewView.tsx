@@ -13,13 +13,11 @@ import type { AppView, ToolDef, ToolRunHistoryItem } from '../types';
 import { TOOL_CATEGORIES, TOOLS_CATALOG, CATEGORY_MAP } from '../data/toolsCatalog';
 import {
   IconBuilder,
-  IconChamber,
   IconChat,
   IconCube3D,
   IconOrganizer,
   IconScanner,
   IconTools,
-  IconVoice,
 } from './BrandIcons';
 
 // Keep PromoVideoPlayer inline on OverviewView while lazy-loading its chunk for faster first paint
@@ -51,20 +49,6 @@ const CORE_MODULES: Array<{
   description: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
-  {
-    id: 'room',
-    title: 'غرفة الذكاء المستقل (3D)',
-    description:
-      'راقب الذكاء الاصطناعي وهو يتحرك في غرفته الزجاجية، يكتب ملفاته، يشغّل الأكواد، ويبحث بالويب مع إظهار المصادر.',
-    icon: IconChamber,
-  },
-  {
-    id: 'voice',
-    title: 'التحكم الصوتي المقيّد',
-    description:
-      'اطلب فتح يوتيوب أو أي تطبيق موثّق بالصوت مع قيود أمان صارمة وتأكيدك اليدوي قبل أي فتح.',
-    icon: IconVoice,
-  },
   {
     id: 'model3d',
     title: 'صانع النماذج 3D',

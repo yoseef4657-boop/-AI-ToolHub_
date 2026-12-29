@@ -10,9 +10,7 @@ import {
   IconScanner,
   IconOrganizer,
   IconBuilder,
-  IconVoice,
   IconCube3D,
-  IconChamber,
   IconHistory,
 } from './BrandIcons';
 
@@ -41,9 +39,7 @@ const NAV_ITEMS: Array<{
   { id: 'scanner', label: 'تصوير وتصنيف', icon: IconScanner },
   { id: 'organizer', label: 'منظّم الملفات', icon: IconOrganizer },
   { id: 'builder', label: 'بناء ويب وتطبيقات', icon: IconBuilder },
-  { id: 'voice', label: 'التحكم الصوتي', icon: IconVoice },
   { id: 'model3d', label: 'صانع 3D', icon: IconCube3D },
-  { id: 'room', label: 'غرفة الذكاء', icon: IconChamber },
   { id: 'history', label: 'السجل', icon: IconHistory },
 ];
 

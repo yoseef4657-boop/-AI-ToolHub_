@@ -1321,6 +1321,7 @@ const imageStudioSchema = z.object({
     .optional(),
 });
 
+
 async function generateOrEditImageWithSingleKey(params: {
   ai: GoogleGenAI;
   prompt: string;
@@ -1338,8 +1339,10 @@ async function generateOrEditImageWithSingleKey(params: {
   fallbackNote?: string;
 }> {
   const { ai, prompt, style = 'auto', aspectRatio, sourceImage } = params;
+
+  const IMAGE_MODEL = 'gemini-3.1-flash-image';
   const styleHint = IMAGE_STYLE_PROMPTS[style] || '';
-  const fullPrompt = styleHint ? `${prompt}\nStyle: ${styleHint}` : prompt;
+
   const normalizedAspect: '1:1' | '16:9' | '9:16' =
     aspectRatio === '16:9' || aspectRatio === '4:3'
       ? '16:9'
@@ -1347,21 +1350,16 @@ async function generateOrEditImageWithSingleKey(params: {
         ? '9:16'
         : '1:1';
 
-  // Single shared GEMINI_API_KEY vector design & editing studio (free-tier MODEL_NAME)
-  const dims = getAspectDimensions(normalizedAspect);
-  const svgSystem = `أنت محرك تصميم ورسم فني احترافي داخل منصة "Add كات اي اي".
-أنتج لوحة SVG عالية الجودة وغنية بالتفاصيل والطبقات بأبعاد viewBox="0 0 ${dims.width} ${dims.height}" بدون أي مقدمات أو Markdown.
-استخدم <defs> مع تدرجات linearGradient / radialGradient وإضاءة ناعمة وظلال متدرجة وتوزيع متوازن للخلفية والوسط والمقدمة.
-التزم بهذا الشكل بالضبط:
-TITLE: عنوان عربي قصير
-CAPTION: وصف عربي لطيف في سطر واحد
-===SVG===
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${dims.width} ${dims.height}" width="${dims.width}" height="${dims.height}">
-...عناصر الرسم المتقنة متعددة الطبقات...
-</svg>`;
+  const fullPrompt = [
+    prompt,
+    styleHint ? `Visual style: ${styleHint}` : '',
+    `Image aspect ratio: ${normalizedAspect}.`,
+    'Generate a complete, polished, high-quality image. Do not return SVG, HTML, or code.'
+  ].filter(Boolean).join('\n\n');
 
-  const svgInput = sourceImage
+  const imageInput: any = sourceImage
     ? [
+        { type: 'text' as const, text: fullPrompt },
         {
           type: 'image' as const,
           data: sourceImage.data,
@@ -1370,43 +1368,36 @@ CAPTION: وصف عربي لطيف في سطر واحد
               ? 'image/jpeg'
               : sourceImage.mimeType.toLowerCase(),
         },
-        {
-          type: 'text' as const,
-          text: `أعد رسم وتعديل هذه الصورة بأسلوب SVG فني متقن حسب هذا الطلب مع الحفاظ على التكوين الأساسي:\n${fullPrompt}`,
-        },
       ]
-    : `صمّم وارسم بدقة وجمال وتفاصيل غنية:\n${fullPrompt}`;
+    : fullPrompt;
 
-  const svgResp = await ai.interactions.create({
-    model: MODEL_NAME,
-    input: svgInput,
-    system_instruction: svgSystem,
+  const response = await ai.interactions.create({
+    model: IMAGE_MODEL,
+    input: imageInput,
     store: false,
   });
 
-  const fullText = svgResp.output_text || '';
-  const markerIdx = fullText.indexOf('===SVG===');
-  const header = markerIdx !== -1 ? fullText.slice(0, markerIdx) : '';
-  const rawBody = markerIdx !== -1 ? fullText.slice(markerIdx + '===SVG==='.length) : fullText;
-  const titleMatch = header.match(/^TITLE:\s*(.+)$/im);
-  const captionMatch = header.match(/^CAPTION:\s*(.+)$/im);
-  const safeSvg = sanitizeSvgArtwork(rawBody, dims.width, dims.height);
+  const generatedImage = response.output_image;
 
-  if (!safeSvg) {
-    throw new Error('تعذّر إنشاء الصورة حالياً. جرّب وصفاً أوضح أو أعد المحاولة.');
+  if (!generatedImage?.data) {
+    throw new Error('لم يرجع محرك الصور صورة فعلية. تحقق من توفر النموذج ومفتاح Gemini API.');
   }
 
-  const base64Svg = Buffer.from(safeSvg, 'utf-8').toString('base64');
-  const title = (titleMatch?.[1] || prompt.slice(0, 42)).trim();
-  const caption = (captionMatch?.[1] || `تم تصميم «${title}» حسب وصفك.`).trim();
+  const mimeType = generatedImage.mime_type || 'image/png';
+
+  if (!mimeType.startsWith('image/')) {
+    throw new Error('أعاد محرك الصور صيغة غير مدعومة.');
+  }
+
+  const title = prompt.slice(0, 42).trim() || 'صورة جديدة';
 
   return {
     title,
-    caption,
-    dataUrl: `data:image/svg+xml;base64,${base64Svg}`,
-    mimeType: 'image/svg+xml',
-    engine: 'vector',
-    modelUsed: MODEL_NAME,
+    caption: `تم إنشاء الصورة بأسلوب ${style === 'auto' ? 'تلقائي' : style}.`,
+    dataUrl: `data:${mimeType};base64,${generatedImage.data}`,
+    mimeType,
+    engine: 'raster',
+    modelUsed: IMAGE_MODEL,
     aspectRatio: normalizedAspect,
   };
 }
