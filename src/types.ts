@@ -26,7 +26,7 @@ export interface ChatMessage {
   imageUrl?: string;
   imageTitle?: string;
   attachmentUrl?: string;
-  aspectRatio?: '1:1' | '16:9' | '9:16';
+  aspectRatio?: '1:1' | '16:9' | '9:16' | '4:3' | '3:4';
   appProject?: SavedWebProject;
   analysisReport?: DeconstructReport;
   searchLinks?: SearchLinkItem[];

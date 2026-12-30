@@ -6,7 +6,6 @@ import {
   Check,
   RotateCcw,
   ArrowUp,
-  ImagePlus,
   Download,
   Globe,
   Search,
@@ -16,13 +15,11 @@ import {
   X,
   ArrowUpRight,
   Paperclip,
-  Wand2,
 } from 'lucide-react';
 import type { ChatMessage, DeconstructReport, SavedWebProject, SearchLinkItem } from '../types';
 import { MadarLogo } from './MadarLogo';
 import { MarkdownView } from './MarkdownView';
 import { compressImageFile, type CompressedChatImage } from '../lib/imageCompress';
-import { ChatImageStudioModal, type StudioResultImage } from './ChatImageStudioModal';
 
 interface ChatViewProps {
   messages: ChatMessage[];
@@ -30,7 +27,7 @@ interface ChatViewProps {
   onOpenAppInStudio: (project: SavedWebProject, analysis?: DeconstructReport) => void;
 }
 
-type ChatComposerMode = 'auto' | 'search' | 'app' | 'image';
+type ChatComposerMode = 'auto' | 'search' | 'app';
 
 const THINKING_PHRASES = [
   'يفكّر...',
@@ -43,14 +40,9 @@ const STARTER_PROMPTS = [
   'ابحث في جوجل ويوتيوب عن تعلم تصميم واجهات الويب الحديثة',
   'اصنع لي تطبيق قائمة مهام احترافي مع بحث وحفظ محلي',
   'الصق رابط أي موقع أو يوتيوب لتحليله وبناء تطبيق مشابه فوراً',
-  'ارسم منظر جبال عند الغروب بألوان هادئة',
+  'أرفق صورة واسأل عن محتواها أو اطلب تحليلها',
 ];
 
-const ASPECT_OPTIONS: Array<{ id: '1:1' | '16:9' | '9:16'; label: string }> = [
-  { id: '1:1', label: 'مربع 1:1' },
-  { id: '16:9', label: 'عريض 16:9' },
-  { id: '9:16', label: 'عمودي 9:16' },
-];
 
 function extractUrl(text: string): string | null {
   const m = text.match(/https?:\/\/[^\s<>"{}|\\^`[\]]+/i);
@@ -89,10 +81,16 @@ function downloadHtmlFile(html: string, title: string) {
 async function downloadSvgAsPng(
   dataUrl: string,
   filename: string,
-  aspectRatio: '1:1' | '16:9' | '9:16' = '1:1'
+  aspectRatio: '1:1' | '16:9' | '9:16' | '4:3' | '3:4' = '1:1'
 ) {
-  const width = aspectRatio === '16:9' ? 1280 : aspectRatio === '9:16' ? 720 : 1024;
-  const height = aspectRatio === '16:9' ? 720 : aspectRatio === '9:16' ? 1280 : 1024;
+  const dimensions = {
+    '1:1': { width: 1024, height: 1024 },
+    '16:9': { width: 1280, height: 720 },
+    '9:16': { width: 720, height: 1280 },
+    '4:3': { width: 1200, height: 900 },
+    '3:4': { width: 900, height: 1200 },
+  };
+  const { width, height } = dimensions[aspectRatio];
 
   const img = new Image();
   img.crossOrigin = 'anonymous';
@@ -125,11 +123,10 @@ export const ChatView: React.FC<ChatViewProps> = ({
 }) => {
   const [input, setInput] = useState('');
   const [composerMode, setComposerMode] = useState<ChatComposerMode>('auto');
-  const [aspectRatio, setAspectRatio] = useState<'1:1' | '16:9' | '9:16'>('1:1');
 
   const [isThinking, setIsThinking] = useState(false);
   const [isStreaming, setIsStreaming] = useState(false);
-  const [workingEngine, setWorkingEngine] = useState<'text' | 'image' | 'search' | 'app'>('text');
+  const [workingEngine, setWorkingEngine] = useState<'text' | 'search' | 'app'>('text');
   const [workingLabel, setWorkingLabel] = useState('');
   const [liveAppLines, setLiveAppLines] = useState(0);
   const [liveAppTitle, setLiveAppTitle] = useState('');
@@ -142,31 +139,8 @@ export const ChatView: React.FC<ChatViewProps> = ({
   const [lastFailedMode, setLastFailedMode] = useState<ChatComposerMode>('auto');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [attachedImage, setAttachedImage] = useState<CompressedChatImage | null>(null);
+  const [lastFailedImage, setLastFailedImage] = useState<CompressedChatImage | null>(null);
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
-  const [imageStudioOpen, setImageStudioOpen] = useState(false);
-  const [studioInitImage, setStudioInitImage] = useState<string | null>(null);
-  const [studioInitTitle, setStudioInitTitle] = useState<string>('');
-
-  const openImageStudio = (url?: string | null, title?: string) => {
-    setStudioInitImage(url || null);
-    setStudioInitTitle(title || '');
-    setImageStudioOpen(true);
-  };
-
-  const handleStudioResultToChat = (result: StudioResultImage) => {
-    const newMsg: ChatMessage = {
-      id: `a-img-${Date.now()}`,
-      role: 'assistant',
-      content: result.caption || result.title,
-      createdAt: Date.now(),
-      kind: 'image',
-      imageUrl: result.dataUrl,
-      imageTitle: result.title,
-      aspectRatio: result.aspectRatio,
-    };
-    onChangeMessages((prev) => [...prev, newMsg]);
-  };
-
   const abortRef = useRef<AbortController | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
@@ -363,7 +337,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
     modeOverride?: ChatComposerMode
   ) => {
     const rawText = (textOverride ?? input).trim();
-    const pendingImg = !isRetry ? attachedImage : null;
+    const pendingImg = isRetry ? lastFailedImage : attachedImage;
     if ((!rawText && !pendingImg) || isStreaming || isThinking) return;
     const text = rawText || 'صف وحلّل هذه الصورة بالتفصيل.';
 
@@ -393,7 +367,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
         role: 'user',
         content: rawText || 'صورة مرفقة',
         createdAt: Date.now(),
-        kind: shouldBuildApp ? 'app' : selectedMode === 'image' ? 'image' : 'text',
+        kind: shouldBuildApp ? 'app' : 'text',
         attachmentUrl: pendingImg?.dataUrl,
       };
       nextHistory = [...currentHistory, userMsg];
@@ -413,22 +387,15 @@ export const ChatView: React.FC<ChatViewProps> = ({
         return;
       }
 
-      setWorkingEngine(
-        selectedMode === 'image' ? 'image' : selectedMode === 'search' ? 'search' : 'text'
-      );
+      setWorkingEngine(selectedMode === 'search' ? 'search' : 'text');
       setWorkingLabel(
-        selectedMode === 'image'
-          ? pendingImg
-            ? 'يعدّل الصورة بالذكاء الاصطناعي...'
-            : 'يولّد الصورة بالذكاء الاصطناعي...'
-          : selectedMode === 'search'
+        selectedMode === 'search'
           ? 'يجهّز البحث وروابط Google وYouTube...'
           : ''
       );
 
       let accumulated = '';
       let addedAssistant = false;
-      let gotImage = false;
       let capturedLinks: SearchLinkItem[] = [];
       let streamError: string | null = null;
 
@@ -441,18 +408,11 @@ export const ChatView: React.FC<ChatViewProps> = ({
 
           let payload: {
             error?: string;
-            engine?: 'text' | 'image' | 'search';
+            engine?: 'text' | 'search' | 'app';
             label?: string;
             delta?: string;
             done?: boolean;
-            kind?: 'text' | 'image';
             searchLinks?: SearchLinkItem[];
-            image?: {
-              title: string;
-              caption: string;
-              dataUrl: string;
-              aspectRatio: '1:1' | '16:9' | '9:16';
-            };
           };
           try {
             payload = JSON.parse(rawJson);
@@ -470,25 +430,6 @@ export const ChatView: React.FC<ChatViewProps> = ({
           }
           if (Array.isArray(payload.searchLinks) && payload.searchLinks.length > 0) {
             capturedLinks = payload.searchLinks;
-          }
-          if (payload.kind === 'image' && payload.image?.dataUrl) {
-            gotImage = true;
-            setIsThinking(false);
-            const img = payload.image;
-            onChangeMessages((prev) => [
-              ...prev,
-              {
-                id: assistantId,
-                role: 'assistant',
-                content: img.caption || img.title,
-                createdAt: Date.now(),
-                kind: 'image',
-                imageUrl: img.dataUrl,
-                imageTitle: img.title,
-                aspectRatio: img.aspectRatio,
-              },
-            ]);
-            return;
           }
           if (typeof payload.delta === 'string' && payload.delta.length > 0) {
             setIsThinking(false);
@@ -530,7 +471,6 @@ export const ChatView: React.FC<ChatViewProps> = ({
         signal: controller.signal,
         body: JSON.stringify({
           mode: selectedMode,
-          aspectRatio,
           attachment: pendingImg
             ? { data: pendingImg.base64, mimeType: pendingImg.mimeType }
             : undefined,
@@ -573,14 +513,16 @@ export const ChatView: React.FC<ChatViewProps> = ({
         if (streamError) throw new Error(streamError);
       }
 
-      if (!gotImage && !accumulated.trim()) {
+      if (!accumulated.trim()) {
         throw new Error('لم يصل رد من الخادم. اضغط إعادة المحاولة.');
       }
+      setLastFailedImage(null);
     } catch (err) {
       if ((err as Error).name !== 'AbortError') {
         setError(err instanceof Error ? err.message : 'حدث خطأ أثناء التنفيذ.');
         setLastFailedPrompt(text);
         setLastFailedMode(selectedMode);
+        setLastFailedImage(pendingImg);
       }
     } finally {
       setIsThinking(false);
@@ -636,7 +578,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                 من أين نبدأ؟
               </h1>
               <p className="text-sm sm:text-[15px] text-[var(--text-secondary)] max-w-md mx-auto leading-relaxed">
-                محادثة مباشرة، بحث ويب مع مصادر، تحليل روابط وبناء تطبيقات، وتوليد رسومات.
+                محادثة مباشرة، بحث ويب مع مصادر، تحليل صور وروابط، وبناء تطبيقات.
               </p>
             </div>
 
@@ -681,14 +623,6 @@ export const ChatView: React.FC<ChatViewProps> = ({
                               alt="صورة مرفقة"
                               className="max-h-60 max-w-full object-cover block"
                             />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => openImageStudio(msg.attachmentUrl || null, msg.content)}
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium border border-zinc-300/80 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-300/50 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-                          >
-                            <Wand2 className="w-3 h-3" />
-                            تعديل AI
                           </button>
                         </div>
                       )}
@@ -813,14 +747,6 @@ export const ChatView: React.FC<ChatViewProps> = ({
                         )}
                         <p className="text-xs text-zinc-500 dark:text-zinc-400">{msg.content}</p>
                         <div className="flex items-center gap-2 pt-0.5 flex-wrap">
-                          <button
-                            type="button"
-                            onClick={() => openImageStudio(msg.imageUrl || null, msg.imageTitle)}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 hover:opacity-90 transition-opacity cursor-pointer"
-                          >
-                            <Wand2 className="w-3 h-3" />
-                            تعديل AI
-                          </button>
                           <button
                             type="button"
                             onClick={() =>
@@ -992,37 +918,6 @@ export const ChatView: React.FC<ChatViewProps> = ({
       {/* Bottom Smart Composer */}
       <div className="px-4 sm:px-8 pb-5 pt-2 shrink-0 bg-[var(--bg-canvas)]">
         <div className="max-w-3xl mx-auto space-y-2">
-          {composerMode === 'image' && (
-            <div className="flex items-center justify-between gap-2 px-1 animate-card-reveal">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-[11px] font-medium text-[var(--accent)] ml-1">
-                  مقاس التصميم:
-                </span>
-                {ASPECT_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => setAspectRatio(opt.id)}
-                    className={`px-2.5 py-1 rounded-[var(--radius-sm)] text-[11px] font-medium border transition-colors cursor-pointer ${
-                      aspectRatio === opt.id
-                        ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-[var(--accent)]'
-                        : 'border-[var(--border-hairline)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-              <button
-                type="button"
-                onClick={() => setComposerMode('auto')}
-                aria-label="إلغاء"
-                className="p-1 rounded-[var(--radius-sm)] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          )}
 
           <div className="rounded-[var(--radius-md)] surface-panel p-2 space-y-2 focus-within:border-[var(--accent)] transition-colors">
             <input
@@ -1094,11 +989,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                 }}
                 placeholder={
                   attachedImage
-                    ? composerMode === 'image'
-                      ? 'اكتب التعديل المطلوب على الصورة (تغيير خلفية، أسلوب أنمي، إضاءة...)...'
-                      : 'اكتب سؤالك عن الصورة أو اطلب تعديلها مباشرة...'
-                    : composerMode === 'image'
-                    ? 'صف الصورة أو الشعار الذي تريد تصميمه...'
+                    ? 'اكتب سؤالك عن الصورة المرفقة...'
                     : composerMode === 'search'
                     ? 'اكتب موضوع البحث في Google وYouTube وGitHub...'
                     : composerMode === 'app'
@@ -1137,7 +1028,6 @@ export const ChatView: React.FC<ChatViewProps> = ({
               {[
                 { id: 'search' as const, label: 'بحث Google / YouTube', icon: Search },
                 { id: 'app' as const, label: 'بناء من رابط أو وصف', icon: Globe },
-                { id: 'image' as const, label: 'تصميم صورة', icon: ImagePlus },
               ].map((m) => {
                 const Icon = m.icon;
                 const active = composerMode === m.id;
@@ -1161,15 +1051,6 @@ export const ChatView: React.FC<ChatViewProps> = ({
                   </button>
                 );
               })}
-              <button
-                type="button"
-                disabled={isStreaming || isThinking}
-                onClick={() => openImageStudio(attachedImage?.dataUrl || null, attachedImage?.name || '')}
-                className="mr-auto px-2.5 py-1 rounded-lg text-[11px] font-medium inline-flex items-center gap-1.5 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-[#1E1E24] transition-colors cursor-pointer disabled:opacity-40 whitespace-nowrap"
-              >
-                <Wand2 className="w-3.5 h-3.5" />
-                <span>استوديو الصور</span>
-              </button>
             </div>
           </div>
         </div>
@@ -1189,19 +1070,6 @@ export const ChatView: React.FC<ChatViewProps> = ({
             >
               <X className="w-4 h-4" />
             </button>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                const targetUrl = lightboxUrl;
-                setLightboxUrl(null);
-                openImageStudio(targetUrl);
-              }}
-              className="h-9 px-3 rounded-full bg-white text-zinc-950 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
-            >
-              <Wand2 className="w-3.5 h-3.5" />
-              تعديل في الاستوديو
-            </button>
           </div>
           <img
             src={lightboxUrl}
@@ -1212,13 +1080,6 @@ export const ChatView: React.FC<ChatViewProps> = ({
         </div>
       )}
 
-      <ChatImageStudioModal
-        open={imageStudioOpen}
-        initialImageUrl={studioInitImage}
-        initialTitle={studioInitTitle}
-        onClose={() => setImageStudioOpen(false)}
-        onSendToChat={handleStudioResultToChat}
-      />
     </div>
   );
 };

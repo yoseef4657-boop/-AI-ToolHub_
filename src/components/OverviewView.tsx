@@ -335,45 +335,6 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           </div>
         </section>
 
-        {/* Downloadable Standalone Image Studio Tool (Live + Termux ZIP) */}
-        <section className="surface-panel rounded-[var(--radius-md)] px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-0.5 min-w-0">
-            <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-              أداة استوديو الصور المستقلة (مرتبطة بالمفتاح الواحد — متصفح + Termux)
-            </h2>
-            <p className="text-xs text-[var(--text-secondary)]">
-              توليد وتعديل الصور بالذكاء الاصطناعي مع محرّر يدوي فوري وتحميل PNG/JPG/SVG. تعمل مباشرة عبر رابط الأداة أو على Termux عبر server.py.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <a
-              href="/add-cat-image-studio.html"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-[var(--radius-sm)] text-xs font-medium btn-secondary whitespace-nowrap"
-            >
-              <ExternalLink className="w-3.5 h-3.5" />
-              فتح الأداة
-            </a>
-            <a
-              href="/install-studio.sh"
-              download="install-studio.sh"
-              className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-[var(--radius-sm)] text-xs font-medium btn-secondary whitespace-nowrap"
-            >
-              <Download className="w-3.5 h-3.5" />
-              سكربت install-studio.sh
-            </a>
-            <a
-              href="/add-cat-image-studio.zip"
-              download="add-cat-image-studio.zip"
-              className="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-[var(--radius-sm)] text-xs font-semibold btn-primary whitespace-nowrap"
-            >
-              <Download className="w-3.5 h-3.5" />
-              تحميل الأداة (.zip)
-            </a>
-          </div>
-        </section>
-
         {/* Downloadable Full Dual-Server Termux Suite (User 8000 + Dev 8001 + Live Web + Gemini Image Studio) */}
         <section className="surface-panel rounded-[var(--radius-md)] px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-0.5 min-w-0">

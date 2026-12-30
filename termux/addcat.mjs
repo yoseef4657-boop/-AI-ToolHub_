@@ -11,11 +11,10 @@ import path from 'node:path';
 import readline from 'node:readline/promises';
 import { stdin as input, stdout as output } from 'node:process';
 import { spawn } from 'node:child_process';
-import { GoogleGenAI } from '@google/genai';
 
 const ROOT = process.cwd();
 const BACKUP_ROOT = path.join(ROOT, '.addcat-backups');
-const MODEL_NAME = 'gemini-3.5-flash-lite';
+const MODEL_NAME = process.env.OPENROUTE_MODEL || 'cyberneurova/qwen3.8-flash';
 
 const IGNORED_DIRS = new Set([
   'node_modules',
@@ -81,21 +80,114 @@ function listProjectFiles(dir = ROOT, base = '', out = []) {
   return out.sort();
 }
 
-function getAiClient() {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    throw new Error(
-      'مفتاح GEMINI_API_KEY غير مضبوط. ضعه داخل ملف .env في مجلد المشروع (ولا ترفعه إلى GitHub).'
-    );
+async function openRouteChat({ model = MODEL_NAME, input, system_instruction }) {
+  const provider = (process.env.AI_PROVIDER || 'groq').toLowerCase();
+
+  const configs = {
+    groq: {
+      apiKey: process.env.GROQ_API_KEY,
+      url: 'https://api.groq.com/openai/v1/chat/completions',
+      model: process.env.GROQ_MODEL || 'openai/gpt-oss-120b',
+      name: 'Groq',
+    },
+    openroute: {
+      apiKey: process.env.OPENROUTE_API_KEY,
+      url: 'https://openroute.cyberneurova.com/v1/chat/completions',
+      model: process.env.OPENROUTE_MODEL || model,
+      name: 'OpenRoute',
+    },
+  };
+
+  const config = configs[provider];
+  if (!config) throw new Error('AI_PROVIDER يجب أن يكون groq أو openroute.');
+  if (!config.apiKey) throw new Error(`مفتاح ${provider === 'groq' ? 'GROQ_API_KEY' : 'OPENROUTE_API_KEY'} غير موجود في .env`);
+
+  const response = await fetch(config.url, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${config.apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      model: config.model,
+      messages: [
+        ...(system_instruction ? [{ role: 'system', content: system_instruction }] : []),
+        { role: 'user', content: String(input ?? '') },
+      ],
+      temperature: 0.2,
+    }),
+  });
+
+  const raw = await response.text();
+  let data;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    throw new Error(`${config.name} أعاد استجابة غير صالحة (HTTP ${response.status}).`);
   }
-  return new GoogleGenAI({ apiKey });
+
+  if (!response.ok) {
+    const message = data?.error?.message || data?.message || 'فشل طلب API';
+    throw new Error(`${config.name} HTTP ${response.status}: ${message}`);
+  }
+
+  const content = data?.choices?.[0]?.message?.content;
+  const outputText = Array.isArray(content)
+    ? content.map((part) => part.text || '').join('')
+    : content;
+
+  if (typeof outputText !== 'string' || !outputText.trim()) {
+    throw new Error(`${config.name} لم يُرجع نصاً صالحاً.`);
+  }
+
+  return { output_text: outputText };
 }
 
 function extractJson(raw) {
-  const trimmed = String(raw || '').trim();
-  const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
-  const candidate = fenced ? fenced[1].trim() : trimmed;
-  return JSON.parse(candidate);
+  const text = String(raw || '').trim();
+  if (!text) throw new Error('Empty model response');
+
+  // إزالة علامات Markdown إن وجدت
+  const cleaned = text
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+
+  // استخراج أول كائن JSON متوازن مع مراعاة النصوص وعلامات الهروب
+  const start = cleaned.indexOf('{');
+  if (start === -1) throw new Error('No JSON object found');
+
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+
+  for (let i = start; i < cleaned.length; i++) {
+    const ch = cleaned[i];
+
+    if (inString) {
+      if (escaped) {
+        escaped = false;
+      } else if (ch === '\\') {
+        escaped = true;
+      } else if (ch === '"') {
+        inString = false;
+      }
+      continue;
+    }
+
+    if (ch === '"') {
+      inString = true;
+    } else if (ch === '{') {
+      depth++;
+    } else if (ch === '}') {
+      depth--;
+      if (depth === 0) {
+        return JSON.parse(cleaned.slice(start, i + 1));
+      }
+    }
+  }
+
+  throw new Error('Incomplete JSON object');
 }
 
 function computeLineDiff(beforeText, afterText) {
@@ -184,13 +276,31 @@ function restoreLatestBackup() {
 }
 
 async function handleChat(prompt) {
-  const ai = getAiClient();
-  console.log(dim('\nجاري التفكير...'));
-  const interaction = await ai.interactions.create({
+    console.log(dim('\nجاري التفكير...'));
+  const interaction = await openRouteChat({
     model: MODEL_NAME,
     input: prompt,
     system_instruction:
-      'أنت مساعد التطوير البرمجي لمنصة Add كات اي اي (من تطوير Team 16 Eye) وتعمل من داخل Termux. أجب بالعربية بإيجاز ووضوح وخطوات عملية دقيقة.',
+      `أنت Addcat AI، المساعد الرسمي لمشروع Add كات اي اي الذي يطوره Team 16 Eye.
+
+معلومات ثابتة:
+- Addcat أداة ذكاء اصطناعي تعمل عبر Termux.
+- تستخدم Groq أو OpenRoute للاتصال بالنماذج.
+- توفر المحادثة chat.
+- توفر تطوير ملفات المشروع تلقائياً upgrade.
+- توفر قراءة الملفات read.
+- توفر عرض الملفات files.
+- توفر التراجع عن التعديلات undo.
+- توفر فحص TypeScript والبناء lint وbuild.
+- توفر تشغيل الخادم start.
+- توفر إدارة GitHub.
+
+قواعد:
+- لا تدّعِ أن Addcat تدرب نماذج ذكاء اصطناعي.
+- لا تخترع ميزات غير موجودة.
+- لا تدّعِ أنك قرأت ملفات المشروع؛ أمر chat لا يرسل محتوياتها إليك.
+- أجب بالعربية وباختصار وبدقة.
+- إذا لم تعرف معلومة، قل إنك لا تعرفها.`,
     store: false,
   });
   console.log(`\n${interaction.output_text || 'لم يصل رد.'}\n`);
@@ -254,19 +364,42 @@ async function handleUpgrade(rl, requestText) {
   }
 
   const fileContexts = [];
+  const MAX_FILE_CHARS = 10000;
+  const MAX_TOTAL_CHARS = 18000;
+  let totalChars = 0;
+
   for (const raw of targetFiles) {
     const safe = normalizeRelPath(raw);
     if (!safe || isProtectedPath(safe.rel)) {
       console.log(yellow(`تم تخطي مسار غير مسموح به أو محمي: ${raw}`));
       continue;
     }
+
     if (fs.existsSync(safe.abs)) {
       const stat = fs.statSync(safe.abs);
       if (stat.size > 120_000) {
-        console.log(yellow(`تم تخطي ملف كبير جداً (${Math.round(stat.size / 1024)}KB): ${safe.rel}`));
+        console.log(yellow(`تم تخطي ملف كبير جداً: ${safe.rel}`));
         continue;
       }
-      fileContexts.push({ rel: safe.rel, abs: safe.abs, content: fs.readFileSync(safe.abs, 'utf8') });
+
+      const original = fs.readFileSync(safe.abs, 'utf8');
+      const remaining = MAX_TOTAL_CHARS - totalChars;
+      if (remaining <= 0) {
+        console.log(yellow(`تم تخطي ${safe.rel}: وصلنا إلى حد سياق الملفات.`));
+        continue;
+      }
+
+      const allowed = Math.min(MAX_FILE_CHARS, remaining);
+      const content = original.length > allowed
+        ? original.slice(0, allowed)
+        : original;
+
+      if (content.length < original.length) {
+        console.log(yellow(`تم اختصار محتوى ${safe.rel} لتقليل حجم الطلب.`));
+      }
+
+      fileContexts.push({ rel: safe.rel, abs: safe.abs, content });
+      totalChars += content.length;
     } else {
       fileContexts.push({ rel: safe.rel, abs: safe.abs, content: '' });
     }
@@ -277,8 +410,7 @@ async function handleUpgrade(rl, requestText) {
     return;
   }
 
-  const ai = getAiClient();
-  console.log(dim('\nجاري تحليل الكود وتجهيز التطوير...'));
+    console.log(dim('\nجاري تحليل الكود وتجهيز التطوير...'));
 
   const userPayload = [
     `طلب التطوير من المالك:\n${requestText}`,
@@ -286,7 +418,7 @@ async function handleUpgrade(rl, requestText) {
     ...fileContexts.map((f) => `\n--- FILE: ${f.rel} ---\n${f.content || '(ملف جديد)'}`),
   ].join('\n');
 
-  const interaction = await ai.interactions.create({
+  const interaction = await openRouteChat({
     model: MODEL_NAME,
     input: userPayload,
     system_instruction: `أنت مهندس برمجيات خبير تطوّر منصة Add كات اي اي (React + TypeScript + Vite + Tailwind + Express).
