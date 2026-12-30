@@ -1343,73 +1343,100 @@ async function generateOrEditImageWithSingleKey(params: {
   aspectRatio: '1:1' | '16:9' | '9:16' | '4:3' | '3:4';
   fallbackNote?: string;
 }> {
-  const model = 'gemini-3.1-flash-image';
-  const ratio = params.aspectRatio;
+  const apiKey = process.env.MAGIC_HOUR_API_KEY;
+  if (!apiKey) throw new Error('MAGIC_HOUR_API_KEY غير موجود في Render.');
 
-  const selectedStyle = params.style || 'auto';
-  const styleHint = IMAGE_STYLE_PROMPTS[selectedStyle] || '';
+  if (params.sourceImage) {
+    throw new Error('تعديل الصور المرفوعة غير مفعّل في تكامل Magic Hour الحالي.');
+  }
 
-  const realismHint = ['auto', 'realistic'].includes(selectedStyle)
-    ? [
-        'Create a photorealistic image that looks like a real professional photograph.',
-        'Use physically accurate natural lighting, realistic shadows and reflections.',
-        'Preserve natural textures, fine details, realistic materials and believable proportions.',
-        'Use professional photographic composition, natural depth of field and balanced exposure.',
-        'Avoid cartoon styling, artificial plastic textures, excessive smoothing and unrealistic details.',
-        'Make the final image visually coherent and highly detailed.'
-      ].join(' ')
-    : '';
+  const model = 'z-image-turbo';
+  const ratio = params.aspectRatio === '4:3'
+    ? '1:1'
+    : params.aspectRatio === '3:4'
+      ? '9:16'
+      : params.aspectRatio;
 
-  const prompt = [
-    params.prompt,
-    styleHint,
-    realismHint,
-    'Requested aspect ratio: ' + ratio
-  ].filter(Boolean).join('\n');
+  const styleHint = IMAGE_STYLE_PROMPTS[params.style || 'auto'] || '';
+  const prompt = [params.prompt, styleHint].filter(Boolean).join('\n');
 
-  const input: any = params.sourceImage
-    ? [
-        { type: 'text', text: prompt + '\nEdit the supplied image according to this request.' },
-        {
-          type: 'image',
-          data: params.sourceImage.data,
-          mime_type: params.sourceImage.mimeType.toLowerCase() === 'image/jpg'
-            ? 'image/jpeg'
-            : params.sourceImage.mimeType
+  const headers = {
+    Authorization: `Bearer ${apiKey}`,
+    'Content-Type': 'application/json',
+    Accept: 'application/json'
+  };
+
+  const createResponse = await fetch(
+    'https://api.magichour.ai/v1/ai-image-generator',
+    {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        name: params.prompt.slice(0, 80) || 'AI ToolHub Image',
+        image_count: 1,
+        model,
+        aspect_ratio: ratio,
+        resolution: '640px',
+        style: {
+          prompt,
+          tool: 'general'
         }
-      ]
-    : prompt;
+      })
+    }
+  );
 
-  const response = await params.ai.interactions.create({
-    model,
-    input,
-    response_format: {
-      type: 'image',
-      mime_type: 'image/png',
-      aspect_ratio: ratio,
-      image_size: '2K'
-    },
-    store: false
-  });
+  const createData: any = await createResponse.json();
 
-  const generated = response.output_image;
-  if (!generated?.data) {
-    throw new Error('Gemini لم يرجع صورة فعلية. تحقق من حصة نموذج توليد الصور.');
+  if (!createResponse.ok || !createData.id) {
+    throw new Error(`Magic Hour API: ${createData.message || JSON.stringify(createData)}`);
   }
 
-  const mimeType = generated.mime_type || 'image/png';
-  if (!mimeType.startsWith('image/')) {
-    throw new Error('صيغة الصورة غير مدعومة.');
+  let project: any = null;
+
+  for (let attempt = 0; attempt < 48; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 2500));
+
+    const statusResponse = await fetch(
+      `https://api.magichour.ai/v1/image-projects/${createData.id}`,
+      { headers }
+    );
+
+    project = await statusResponse.json();
+
+    if (!statusResponse.ok) {
+      throw new Error('تعذر الحصول على حالة الصورة من Magic Hour.');
+    }
+
+    if (project.status === 'complete') break;
+
+    if (project.status === 'error' || project.status === 'canceled') {
+      throw new Error(`فشل توليد الصورة: ${JSON.stringify(project.error || project.status)}`);
+    }
   }
+
+  const imageUrl = project?.downloads?.[0]?.url;
+
+  if (project?.status !== 'complete' || !imageUrl) {
+    throw new Error('انتهت مهلة انتظار الصورة من Magic Hour.');
+  }
+
+  const imageResponse = await fetch(imageUrl);
+
+  if (!imageResponse.ok) {
+    throw new Error('تعذر تنزيل الصورة من Magic Hour.');
+  }
+
+  const mimeType = imageResponse.headers.get('content-type') || 'image/png';
+  const imageBuffer = Buffer.from(await imageResponse.arrayBuffer());
 
   return {
     title: params.prompt.slice(0, 42) || 'صورة جديدة',
-    caption: 'صورة مولّدة بواسطة Gemini.',
-    dataUrl: 'data:' + mimeType + ';base64,' + generated.data,
+    caption: 'صورة مولّدة بواسطة Magic Hour.',
+    dataUrl: `data:${mimeType};base64,${imageBuffer.toString('base64')}`,
     mimeType,
     engine: 'raster',
     modelUsed: model,
-    aspectRatio: ratio
+    aspectRatio: params.aspectRatio
   };
 }
 
